@@ -32,7 +32,7 @@ jobs:
           echo "$KEYSTORE_BASE64" | base64 -d > build/debug.keystore
 
       - name: Zbuduj APK
-        run: ./build.sh
+        run: bash build.sh
 
       - name: Opublikuj wydanie z APK
         env:
