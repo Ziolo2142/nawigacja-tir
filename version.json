@@ -1,6 +1,6 @@
 {
-  "versionCode": 48,
-  "versionName": "4.5",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v4.5/Nawigacja-TIR-v4.5.apk",
-  "notes": "Zakazy swiateczne PL/DE w ETA."
+  "versionCode": 49,
+  "versionName": "4.6",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v4.6/Nawigacja-TIR-v4.6.apk",
+  "notes": "Wylaczanie CamSam razem z nawigacja."
 }

@@ -942,13 +942,22 @@ public class MainActivity extends Activity implements LocationListener {
         powerBtn.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
         powerBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("Wyłączyć nawigację?")
-                .setMessage("Czy na pewno chcesz wyjść z aplikacji?")
-                .setPositiveButton("Tak", (d, w) -> finishAffinity())
+                .setMessage("Czy na pewno chcesz wyjść z aplikacji? CamSam w tle też zostanie wyłączony.")
+                .setPositiveButton("Tak", (d, w) -> {
+                    try {
+                        android.app.ActivityManager am =
+                                (android.app.ActivityManager)
+                                        getSystemService(ACTIVITY_SERVICE);
+                        am.killBackgroundProcesses("com.camsam.plus");
+                        am.killBackgroundProcesses("com.camsam");
+                    } catch (Exception ignored) { }
+                    finishAffinity();
+                })
                 .setNegativeButton("Nie", null)
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.5 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.6 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
