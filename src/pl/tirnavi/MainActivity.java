@@ -682,7 +682,6 @@ public class MainActivity extends Activity implements LocationListener {
     private static final String UPDATE_URL =
             "https://raw.githubusercontent.com/Ziolo2142/nawigacja-tir"
                     + "/main/version.json";
-    private static final int APP_VERSION_CODE = 24;
     private long updateDownloadId = -1;
 
     /** Check GitHub for a newer version on every launch. */
@@ -712,7 +711,13 @@ public class MainActivity extends Activity implements LocationListener {
                 String remoteName = info.optString("versionName", "");
                 String apkUrl = info.optString("apkUrl", "");
                 runOnUiThread(() -> {
-                    if (remoteCode > APP_VERSION_CODE && !apkUrl.isEmpty()) {
+                    int currentCode = 0;
+                    try {
+                        currentCode = (int) getPackageManager()
+                                .getPackageInfo(getPackageName(), 0)
+                                .getLongVersionCode();
+                    } catch (Exception ignored) { }
+                    if (remoteCode > currentCode && !apkUrl.isEmpty()) {
                         toast("⬆️ Pobieram aktualizację v" + remoteName + "...");
                         downloadAndInstallUpdate(apkUrl, remoteName);
                     } else if (force) {
@@ -795,7 +800,7 @@ public class MainActivity extends Activity implements LocationListener {
 
         TextView title = Ui.text(this, "Nawigacja TIR", 22, Color.WHITE, true);
         root.addView(title);
-                                                                                                                TextView subtitle = Ui.text(this, "v2.2 - " + Prefs.profileSummary(this),
+                                                                                                                        TextView subtitle = Ui.text(this, "v2.3 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 

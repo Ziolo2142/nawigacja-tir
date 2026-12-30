@@ -1,6 +1,6 @@
 {
-  "versionCode": 25,
-  "versionName": "2.2",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.2/Nawigacja-TIR-v2.2.apk",
-  "notes": "Pelny ekran bez paska systemowego, waski pionowy panel predkosci i ETA, krotka nazwa celu."
+  "versionCode": 26,
+  "versionName": "2.3",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.3/Nawigacja-TIR-v2.3.apk",
+  "notes": "Poprawka petli aktualizacji - wersja odczytywana z aplikacji."
 }

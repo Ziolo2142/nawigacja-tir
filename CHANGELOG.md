@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v2.3 - poprawka petli aktualizacji
+
 - v2.2 - pelny ekran (immersive), waski pionowy panel predkosci/ETA
 
 - v2.1 - sprawdzanie aktualizacji przy kazdym uruchomieniu, automatyczne pobranie i instalator
