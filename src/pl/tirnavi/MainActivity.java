@@ -957,7 +957,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.7 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.8 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -2790,7 +2790,7 @@ public class MainActivity extends Activity implements LocationListener {
         public void onMapDragged() {
             runOnUiThread(() -> {
                 follow = false;
-                followBtn.setText("◎  Wolna");
+                if (followBtn != null) followBtn.setText("◎  Wolna");
             });
         }
     }
