@@ -1,6 +1,6 @@
 {
-  "versionCode": 39,
-  "versionName": "3.6",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.6/Nawigacja-TIR-v3.6.apk",
-  "notes": "Nowoczesne ostatnie cele, diagnostyka awarii."
+  "versionCode": 40,
+  "versionName": "3.7",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.7/Nawigacja-TIR-v3.7.apk",
+  "notes": "Pauzy 45 min po 4,5 h jazdy w czasie dojazdu."
 }

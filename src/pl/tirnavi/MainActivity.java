@@ -824,6 +824,7 @@ public class MainActivity extends Activity implements LocationListener {
                             .FLAG_GRANT_READ_URI_PERMISSION);
                     install.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
                     startActivity(install);
+                    handler.postDelayed(() -> finishAffinity(), 600);
                 });
             } catch (Exception e) {
                 runOnUiThread(() -> toast(
@@ -882,7 +883,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v3.6 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v3.7 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1607,6 +1608,7 @@ public class MainActivity extends Activity implements LocationListener {
             if (diffMin > 0) sb.append("  •  o ").append(diffMin).append(" min dłużej");
             else if (diffMin < 0) sb.append("  •  o ").append(-diffMin).append(" min szybciej");
         }
+        sb.append(breakNote(r.timeSec));
         if (r.hasToll) sb.append("\n💶 odcinki płatne");
         return sb.toString();
     }
@@ -2168,8 +2170,9 @@ public class MainActivity extends Activity implements LocationListener {
         double remainingM = Math.max(0, totalM - doneM);
         double remainingSec = totalM > 0
                 ? route.timeSec * (remainingM / totalM) : route.timeSec;
+        double totalSec = remainingSec + requiredBreaks(remainingSec) * 45 * 60;
         String eta = new SimpleDateFormat("HH:mm", Locale.getDefault())
-                .format(new Date(System.currentTimeMillis() + (long) remainingSec * 1000));
+                .format(new Date(System.currentTimeMillis() + (long) totalSec * 1000));
         etaView.setText(eta);
         updateRouteBar();
         updateSpeedLimitSign();
@@ -2178,6 +2181,7 @@ public class MainActivity extends Activity implements LocationListener {
                 + (route.trafficDelaySec >= 120
                         ? "\n🚦 Opóźnienie w ruchu: +"
                                 + Math.round(route.trafficDelaySec / 60) + " min" : "")
+                + breakNote(remainingSec)
                 + (route.hasToll ? "\n💶 Trasa zawiera odcinki płatne" : "")
                 + (destination != null ? "\n" + shortName(destination.name) : ""));
     }
@@ -2726,6 +2730,24 @@ public class MainActivity extends Activity implements LocationListener {
 
     private String formatKm(double km) {
         return String.format(Locale.getDefault(), "%.0f km", km);
+    }
+
+    /** Mandatory 45-min breaks: one after every 4.5 h of driving. */
+    private int requiredBreaks(double drivingSec) {
+        if (drivingSec <= 4.5 * 3600) return 0;
+        return (int) Math.ceil(drivingSec / (4.5 * 3600)) - 1;
+    }
+
+    private String breakNote(double drivingSec) {
+        int breaks = requiredBreaks(drivingSec);
+        if (breaks == 0) return "";
+        double totalSec = drivingSec + breaks * 45 * 60;
+        String eta = new SimpleDateFormat("HH:mm", Locale.getDefault())
+                .format(new Date(System.currentTimeMillis()
+                        + (long) totalSec * 1000));
+        return "\n☕ Pauza 45 min" + (breaks > 1 ? " ×" + breaks : "")
+                + " • z pauzą: " + formatDuration(totalSec)
+                + ", dojazd " + eta;
     }
 
     private String formatDuration(double sec) {
