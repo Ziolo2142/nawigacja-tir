@@ -960,7 +960,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.9 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.0 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1889,6 +1889,7 @@ public class MainActivity extends Activity implements LocationListener {
              i += Math.max(1, route.shape.size() / 16)) {
             double[] pt = route.shape.get(i);
             fetchSpeedCameras(pt[0], pt[1], 12000);
+            fetchBannedRoads(pt[0], pt[1]);
         }
         trafficHandler.removeCallbacks(trafficMonitor);
         trafficHandler.postDelayed(trafficMonitor, 5 * 60 * 1000);
@@ -2174,6 +2175,8 @@ public class MainActivity extends Activity implements LocationListener {
                     location.getLongitude(), 3500);
             fetchSpeedCameras(location.getLatitude(),
                     location.getLongitude(), 12000);
+            fetchBannedRoads(location.getLatitude(),
+                    location.getLongitude());
         }
         int kmh = location.hasSpeed() ? Math.round(location.getSpeed() * 3.6f) : 0;
         speedView.setText(String.valueOf(kmh));
@@ -2597,6 +2600,47 @@ public class MainActivity extends Activity implements LocationListener {
     /** Speed cameras: [lat, lon, maxspeed, alongRouteMeters or -1]. */
     private final List<double[]> speedCameras =
             java.util.Collections.synchronizedList(new ArrayList<>());
+
+    private final Set<String> bannedFetchCells = new HashSet<>();
+
+    /** Roads banned for trucks >3.5t (OSM hgv=no / maxweight), purple. */
+    private void fetchBannedRoads(double lat, double lon) {
+        String cell = String.format(Locale.US, "%.2f,%.2f", lat, lon);
+        if (!bannedFetchCells.add(cell)) return;
+        new Thread(() -> {
+            try {
+                String query = "[out:json][timeout:25];("
+                        + "way[\"hgv\"=\"no\"](around:8000,"
+                        + lat + "," + lon + ");"
+                        + "way[\"maxweight\"][\"maxweight\"!~\"^(1[0-9]|2[0-9]|3[0-9]|[4-9][0-9])\"](around:8000,"
+                        + lat + "," + lon + ");"
+                        + ");out geom 400;";
+                String body = overpassQuery(query);
+                if (body == null) return;
+                JSONArray elements = new JSONObject(body)
+                        .optJSONArray("elements");
+                if (elements == null) return;
+                JSONArray ways = new JSONArray();
+                for (int i = 0; i < elements.length(); i++) {
+                    JSONArray geom = elements.getJSONObject(i)
+                            .optJSONArray("geometry");
+                    if (geom == null || geom.length() < 2) continue;
+                    JSONArray coords = new JSONArray();
+                    for (int j = 0; j < geom.length(); j++) {
+                        JSONObject g = geom.getJSONObject(j);
+                        JSONArray pt = new JSONArray();
+                        pt.put(g.optDouble("lat"));
+                        pt.put(g.optDouble("lon"));
+                        coords.put(pt);
+                    }
+                    ways.put(coords);
+                }
+                final String js = "drawBannedRoads(" + ways + ")";
+                runOnUiThread(() -> { if (pageLoaded) webView.evaluateJavascript(js, null); });
+            } catch (Exception ignored) { }
+        }).start();
+    }
+
     private final Set<String> cameraAnnounced = new HashSet<>();
 
     /** Speed cameras from OpenStreetMap (highway=speed_camera). */

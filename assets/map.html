@@ -227,6 +227,16 @@ function drawTraffic(segments){
     }
   });
 }
+var bannedLines = [];
+function drawBannedRoads(ways){
+  bannedLines.forEach(function(l){ map.removeLayer(l); });
+  bannedLines = [];
+  ways.forEach(function(coords){
+    if(!coords || coords.length < 2) return;
+    bannedLines.push(L.polyline(coords, {color:'#B04DFF', weight:6,
+      opacity:.9, lineCap:'round'}).addTo(map));
+  });
+}
 function clearPreview(){
   previewLines.forEach(function(l){ map.removeLayer(l); });
   previewLines = [];
