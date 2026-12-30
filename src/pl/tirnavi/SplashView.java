@@ -72,20 +72,41 @@ public class SplashView extends View {
             paint.setShader(null);
             c.drawBitmap(photo, null,
                     new RectF(dx, dy, dx + dw, dy + dh), paint);
-            // Flashing headlight glows over the photo
-            float[][] lights = {
-                    {0.216f, 0.666f}, {0.332f, 0.666f},
-                    {0.433f, 0.672f}, {0.564f, 0.672f},
-                    {0.664f, 0.675f}, {0.780f, 0.675f}};
-            for (int i = 0; i < lights.length; i++) {
-                boolean on = ((int) (t * 2.4f) + i / 2) % 2 == (i % 2);
-                if (on) {
-                    float lx = dx + dw * lights[i][0];
-                    float ly = dy + dh * lights[i][1];
-                    paint.setColor(Color.argb(70, 255, 235, 170));
-                    c.drawCircle(lx, ly, h * 0.045f, paint);
-                    paint.setColor(Color.argb(120, 255, 245, 210));
-                    c.drawCircle(lx, ly, h * 0.020f, paint);
+            // Headlights: dipped beams always on; high beams flash
+            // one truck at a time: DAF, then Scania, then MAN.
+            float[][][] truckLights = {
+                    {{0.216f, 0.666f}, {0.332f, 0.666f}},   // MAN
+                    {{0.433f, 0.672f}, {0.564f, 0.672f}},   // DAF
+                    {{0.664f, 0.675f}, {0.780f, 0.675f}}};  // Scania
+            int[] order = {1, 2, 0}; // DAF -> Scania -> MAN
+            float cycle = t % 3.9f;
+            int flashing = cycle < 3.3f ? order[(int) (cycle / 1.1f)] : -1;
+            float flashPhase = cycle % 1.1f;
+            float flashStrength = flashing >= 0
+                    ? (float) Math.sin(Math.min(1f, flashPhase / 0.55f) * Math.PI)
+                    : 0f;
+            for (int truck = 0; truck < 3; truck++) {
+                for (int side = 0; side < 2; side++) {
+                    float lx = dx + dw * truckLights[truck][side][0];
+                    float ly = dy + dh * truckLights[truck][side][1];
+                    // Dipped beam glow, always on
+                    paint.setColor(Color.argb(46, 255, 238, 190));
+                    c.drawCircle(lx, ly, h * 0.030f, paint);
+                    paint.setColor(Color.argb(80, 255, 246, 215));
+                    c.drawCircle(lx, ly, h * 0.014f, paint);
+                    if (truck == flashing && flashStrength > 0.03f) {
+                        int a = (int) (150 * flashStrength);
+                        paint.setColor(Color.argb(a, 255, 240, 200));
+                        c.drawCircle(lx, ly, h * 0.075f, paint);
+                        paint.setColor(Color.argb(Math.min(255, a + 70),
+                                255, 250, 225));
+                        c.drawCircle(lx, ly, h * 0.034f, paint);
+                        // Light spill on the wet road below
+                        paint.setColor(Color.argb((int) (60 * flashStrength),
+                                255, 238, 190));
+                        c.drawOval(new RectF(lx - h * 0.05f, ly + h * 0.02f,
+                                lx + h * 0.05f, ly + h * 0.16f), paint);
+                    }
                 }
             }
             // Darken top and bottom for title and progress bar

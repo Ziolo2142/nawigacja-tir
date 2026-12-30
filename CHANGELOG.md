@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v3.1 - realistyczne swiatla splash
+
 - v3.0 - poprawka pobierania aktualizacji
 
 - v2.9 - rysowana ikona zasilania

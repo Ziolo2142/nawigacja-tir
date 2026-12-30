@@ -1,6 +1,6 @@
 {
-  "versionCode": 33,
-  "versionName": "3.0",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.0/Nawigacja-TIR-v3.0.apk",
-  "notes": "Poprawka pobierania aktualizacji (unikalna nazwa pliku)."
+  "versionCode": 34,
+  "versionName": "3.1",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.1/Nawigacja-TIR-v3.1.apk",
+  "notes": "Realistyczne swiatla na ekranie startowym: mijania zawsze, dlugie po kolei DAF/Scania/MAN."
 }
