@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v4.0 - ponawianie pobierania aktualizacji
+
 - v3.9 - cztery warianty trasy
 
 - v3.8 - CamSam w tle

@@ -792,6 +792,21 @@ public class MainActivity extends Activity implements LocationListener {
                 conn.setReadTimeout(60000);
                 conn.setRequestProperty("User-Agent", "KubaTruck");
                 int code = conn.getResponseCode();
+                // version.json appears before GitHub finishes building the
+                // APK, so retry a 404 for up to ~90 seconds.
+                for (int attempt = 0; code == 404 && attempt < 9; attempt++) {
+                    conn.disconnect();
+                    runOnUiThread(() -> toast(
+                            "Nowa wersja jeszcze się przygotowuje, czekam..."));
+                    Thread.sleep(10000);
+                    conn = (java.net.HttpURLConnection)
+                            new java.net.URL(apkUrl).openConnection();
+                    conn.setInstanceFollowRedirects(true);
+                    conn.setConnectTimeout(15000);
+                    conn.setReadTimeout(60000);
+                    conn.setRequestProperty("User-Agent", "KubaTruck");
+                    code = conn.getResponseCode();
+                }
                 if (code != 200) throw new java.io.IOException("HTTP " + code);
                 try (java.io.InputStream in = conn.getInputStream();
                      java.io.FileOutputStream fos =
@@ -883,7 +898,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v3.9 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.0 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
