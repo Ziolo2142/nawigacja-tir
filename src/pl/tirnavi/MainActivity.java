@@ -755,7 +755,7 @@ public class MainActivity extends Activity implements LocationListener {
                     .VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
             req.setDestinationInExternalPublicDir(
                     android.os.Environment.DIRECTORY_DOWNLOADS,
-                    "Nawigacja-TIR-v" + versionName + ".apk");
+                    "Nawigacja-TIR-v" + versionName + "-" + System.currentTimeMillis() + ".apk");
             updateDownloadId = dm.enqueue(req);
             android.content.BroadcastReceiver receiver =
                     new android.content.BroadcastReceiver() {
@@ -850,7 +850,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                        TextView subtitle = Ui.text(this, "v2.9 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                TextView subtitle = Ui.text(this, "v3.0 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
