@@ -948,7 +948,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.4 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.5 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1674,6 +1674,7 @@ public class MainActivity extends Activity implements LocationListener {
             else if (diffMin < 0) sb.append("  •  o ").append(-diffMin).append(" min szybciej");
         }
         sb.append(breakNote(r.timeSec));
+        sb.append(banNote(r.timeSec));
         if (r.hasToll) sb.append("\n💶 odcinki płatne");
         return sb.toString();
     }
@@ -2273,6 +2274,7 @@ public class MainActivity extends Activity implements LocationListener {
                         ? "\n🚦 Opóźnienie w ruchu: +"
                                 + Math.round(route.trafficDelaySec / 60) + " min" : "")
                 + breakNote(remainingSec)
+                + banNote(remainingSec)
                 + (route.hasToll ? "\n💶 Trasa zawiera odcinki płatne" : "")
                 + (destination != null ? "\n" + shortName(destination.name) : ""));
     }
@@ -2839,6 +2841,66 @@ public class MainActivity extends Activity implements LocationListener {
         return "\n☕ Pauza 45 min" + (breaks > 1 ? " ×" + breaks : "")
                 + " • z pauzą: " + formatDuration(totalSec)
                 + ", dojazd " + eta;
+    }
+
+
+    /** Truck bans PL/DE overlapping the planned drive. Returns note lines. */
+    private String banNote(double drivingSec) {
+        long now = System.currentTimeMillis();
+        long arrival = now + (long) (drivingSec
+                + requiredBreaks(drivingSec) * 45 * 60) * 1000;
+        StringBuilder sb = new StringBuilder();
+        java.util.Calendar cal = java.util.Calendar.getInstance();
+        for (int day = 0; day < 4; day++) {
+            cal.setTimeInMillis(now);
+            cal.add(java.util.Calendar.DAY_OF_YEAR, day);
+            int dow = cal.get(java.util.Calendar.DAY_OF_WEEK);
+            int month = cal.get(java.util.Calendar.MONTH) + 1;
+            int dom = cal.get(java.util.Calendar.DAY_OF_MONTH);
+            boolean deBan = dow == java.util.Calendar.SUNDAY
+                    || isHolidayDE(month, dom);
+            boolean plBan = isHolidayPL(month, dom);
+            if (deBan) appendBan(sb, cal, "DE", 0, 22, now, arrival);
+            if (plBan) appendBan(sb, cal, "PL", 8, 22, now, arrival);
+        }
+        return sb.toString();
+    }
+
+    private void appendBan(StringBuilder sb, java.util.Calendar day,
+                           String country, int fromHour, int toHour,
+                           long now, long arrival) {
+        java.util.Calendar start = (java.util.Calendar) day.clone();
+        start.set(java.util.Calendar.HOUR_OF_DAY, fromHour);
+        start.set(java.util.Calendar.MINUTE, 0);
+        start.set(java.util.Calendar.SECOND, 0);
+        java.util.Calendar end = (java.util.Calendar) day.clone();
+        end.set(java.util.Calendar.HOUR_OF_DAY, toHour);
+        end.set(java.util.Calendar.MINUTE, 0);
+        end.set(java.util.Calendar.SECOND, 0);
+        if (end.getTimeInMillis() > now && start.getTimeInMillis() < arrival) {
+            String endTime = new SimpleDateFormat("HH:mm", Locale.getDefault())
+                    .format(end.getTime());
+            String date = new SimpleDateFormat("dd.MM", Locale.getDefault())
+                    .format(day.getTime());
+            sb.append("\n⛔ Zakaz ").append(country).append(" ")
+                    .append(date).append(" do ").append(endTime)
+                    .append(" — ETA po zakazie");
+        }
+    }
+
+    private boolean isHolidayDE(int month, int day) {
+        return (month == 1 && (day == 1 || day == 6))
+                || (month == 5 && day == 1)
+                || (month == 10 && day == 3)
+                || (month == 12 && (day == 25 || day == 26));
+    }
+
+    private boolean isHolidayPL(int month, int day) {
+        return (month == 1 && (day == 1 || day == 6))
+                || (month == 5 && (day == 1 || day == 3))
+                || (month == 8 && day == 15)
+                || (month == 11 && (day == 1 || day == 11))
+                || (month == 12 && (day == 25 || day == 26));
     }
 
     private String formatDuration(double sec) {
