@@ -923,7 +923,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.2 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.3 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1990,6 +1990,11 @@ public class MainActivity extends Activity implements LocationListener {
                 : "❌ Brak dostępu do powiadomień.\n\nAby alerty CamSam pokazywały się "
                         + "w nawigacji, włącz dostęp dla aplikacji Nawigacja TIR "
                         + "w ustawieniach systemowych (przycisk poniżej).")
+                + "\n\nJeśli okienko CamSam wyświetla się nad nawigacją: "
+                + "w CamSam otwórz Ustawienia → Widżet i wyłącz "
+                + "„Tryb widżetu” / „Uruchamiaj w trybie widżetu”, "
+                + "a włącz tryb ukryty / priorytetowy tryb w tle. "
+                + "Alerty pokaże wtedy nasza nawigacja."
                 + (lastText.isEmpty() ? ""
                         : "\n\nOstatni alert: " + lastTitle + " " + lastText);
 
