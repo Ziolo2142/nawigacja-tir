@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v4.2 - widocznosc CamSam PLUS
+
 - v4.1 - powiadomienie o aktualizacji
 
 - v4.0 - ponawianie pobierania aktualizacji

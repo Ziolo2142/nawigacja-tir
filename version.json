@@ -1,6 +1,6 @@
 {
-  "versionCode": 44,
-  "versionName": "4.1",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v4.1/Nawigacja-TIR-v4.1.apk",
-  "notes": "Powiadomienie o gotowej aktualizacji."
+  "versionCode": 45,
+  "versionName": "4.2",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v4.2/Nawigacja-TIR-v4.2.apk",
+  "notes": "Wykrywanie CamSam PLUS/Pro."
 }
