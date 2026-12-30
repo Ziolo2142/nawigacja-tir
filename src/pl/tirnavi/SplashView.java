@@ -134,11 +134,11 @@ public class SplashView extends View {
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setFakeBoldText(true);
         paint.setTextSize(h * 0.055f);
-        c.drawText("Nawigacja TIR", w / 2f, h * 0.16f, paint);
+        c.drawText("Kuba Truck", w / 2f, h * 0.16f, paint);
         paint.setFakeBoldText(false);
         paint.setTextSize(h * 0.026f);
         paint.setColor(Color.rgb(154, 163, 181));
-        c.drawText("trasy dla zestawów 16,5 m • ruch na żywo • CamSam",
+        c.drawText("Nawigacja TIR • trasy dla zestawów 16,5 m • ruch na żywo",
                 w / 2f, h * 0.16f + h * 0.045f, paint);
 
         // Progress bar

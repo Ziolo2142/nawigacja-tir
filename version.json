@@ -1,6 +1,6 @@
 {
-  "versionCode": 34,
-  "versionName": "3.1",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.1/Nawigacja-TIR-v3.1.apk",
-  "notes": "Realistyczne swiatla na ekranie startowym: mijania zawsze, dlugie po kolei DAF/Scania/MAN."
+  "versionCode": 35,
+  "versionName": "3.2",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.2/Nawigacja-TIR-v3.2.apk",
+  "notes": "Kuba Truck: dluzszy ekran startowy z dzwiekiem diesla V8."
 }

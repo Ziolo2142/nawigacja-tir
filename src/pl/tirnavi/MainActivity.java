@@ -552,21 +552,37 @@ public class MainActivity extends Activity implements LocationListener {
         root.addView(splash, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
-        String[] steps = {"Uruchamiam nawigację...", "Wczytuję mapę...",
+        String[] steps = {"Odpalam silnik...", "Wczytuję mapę...",
                 "Łączę z GPS...", "Sprawdzam ruch na żywo...",
-                "Gotowe. Szerokiej drogi!"};
+                "Gotowe. Szerokiej drogi, Kuba!"};
+        // Diesel V8 start sound
+        try {
+            java.io.File engineFile = new java.io.File(getCacheDir(), "engine.wav");
+            try (java.io.InputStream in = getAssets().open("engine.wav");
+                 java.io.FileOutputStream out =
+                         new java.io.FileOutputStream(engineFile)) {
+                byte[] buf = new byte[8192];
+                int len;
+                while ((len = in.read(buf)) > 0) out.write(buf, 0, len);
+            }
+            android.media.MediaPlayer engine = new android.media.MediaPlayer();
+            engine.setDataSource(engineFile.getAbsolutePath());
+            engine.prepare();
+            engine.start();
+            engine.setOnCompletionListener(android.media.MediaPlayer::release);
+        } catch (Exception ignored) { }
         for (int i = 0; i < steps.length; i++) {
             final int idx = i;
             handler.postDelayed(() -> {
                 splash.progress = (idx + 1) / (float) steps.length;
                 splash.status = steps[idx];
                 splash.invalidate();
-            }, 350L * i);
+            }, 950L * i);
         }
         handler.postDelayed(() -> {
-            splash.animate().alpha(0f).setDuration(450)
+            splash.animate().alpha(0f).setDuration(500)
                     .withEndAction(() -> root.removeView(splash)).start();
-        }, 350L * steps.length + 350);
+        }, 950L * steps.length + 500);
         setContentView(root);
         applyResponsiveLayout();
         updateStatus();
@@ -850,7 +866,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v3.1 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v3.2 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 

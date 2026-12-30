@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v3.2 - Kuba Truck splash z dzwiekiem V8
+
 - v3.1 - realistyczne swiatla splash
 
 - v3.0 - poprawka pobierania aktualizacji
