@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v3.6 - nowoczesne ostatnie cele
+
 - v3.5 - czysty splash z wersja
 
 - v3.4 - wlasne pobieranie aktualizacji

@@ -115,6 +115,28 @@ public class MainActivity extends Activity implements LocationListener {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        final Thread.UncaughtExceptionHandler previous =
+                Thread.getDefaultUncaughtExceptionHandler();
+        Thread.setDefaultUncaughtExceptionHandler((thread, error) -> {
+            try {
+                java.io.StringWriter sw = new java.io.StringWriter();
+                error.printStackTrace(new java.io.PrintWriter(sw));
+                getSharedPreferences("tirnavi", MODE_PRIVATE).edit()
+                        .putString("last_crash", sw.toString()).apply();
+            } catch (Exception ignored) { }
+            if (previous != null) previous.uncaughtException(thread, error);
+        });
+        String lastCrash = getSharedPreferences("tirnavi", MODE_PRIVATE)
+                .getString("last_crash", null);
+        if (lastCrash != null) {
+            getSharedPreferences("tirnavi", MODE_PRIVATE).edit()
+                    .remove("last_crash").apply();
+            handler.postDelayed(() -> new AlertDialog.Builder(this)
+                    .setTitle("Poprzednia awaria aplikacji")
+                    .setMessage(lastCrash.length() > 1500
+                            ? lastCrash.substring(0, 1500) : lastCrash)
+                    .setPositiveButton("OK", null).show(), 6500);
+        }
         try {
             buildUi();
         } catch (Throwable t) {
@@ -860,7 +882,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v3.5 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v3.6 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1383,19 +1405,82 @@ public class MainActivity extends Activity implements LocationListener {
                 toast("Brak ostatnich celów podróży");
                 return;
             }
-            String[] names = new String[arr.length()];
-            Router.Place[] places = new Router.Place[arr.length()];
+            LinearLayout root = new LinearLayout(this);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(dp(18), dp(16), dp(18), dp(14));
+            root.setBackground(Ui.gradient(this, Ui.SURFACE_2, Ui.NAVY, 24));
+            TextView title = Ui.text(this, "🕘  Ostatnie cele podróży",
+                    20, Color.WHITE, true);
+            root.addView(title);
+            TextView sub = Ui.text(this,
+                    "Stuknij cel, aby wyznaczyć trasę", 13, Ui.MUTED, false);
+            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            subLp.topMargin = dp(4);
+            subLp.bottomMargin = dp(12);
+            root.addView(sub, subLp);
+
+            android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+            LinearLayout list = new LinearLayout(this);
+            list.setOrientation(LinearLayout.VERTICAL);
+            AlertDialog[] dialogHolder = new AlertDialog[1];
             for (int i = 0; i < arr.length(); i++) {
                 JSONObject o = arr.getJSONObject(i);
-                places[i] = new Router.Place(o.optString("name"),
+                Router.Place place = new Router.Place(o.optString("name"),
                         o.optDouble("lat"), o.optDouble("lon"));
-                names[i] = "🏁 " + shortName(places[i].name);
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(Gravity.CENTER_VERTICAL);
+                card.setPadding(dp(14), dp(12), dp(14), dp(12));
+                card.setBackground(Ui.rounded(this,
+                        Color.argb(235, 27, 34, 52), 16));
+                TextView icon = Ui.text(this, "🏁", 20, Color.WHITE, false);
+                card.addView(icon);
+                LinearLayout texts = new LinearLayout(this);
+                texts.setOrientation(LinearLayout.VERTICAL);
+                texts.setPadding(dp(12), 0, 0, 0);
+                TextView name = Ui.text(this, shortName(place.name),
+                        16, Color.WHITE, true);
+                name.setMaxLines(1);
+                name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                texts.addView(name);
+                String rest = place.name.contains(",")
+                        ? place.name.substring(place.name.indexOf(',') + 1).trim()
+                        : "";
+                if (!rest.isEmpty()) {
+                    TextView addr = Ui.text(this, rest, 12, Ui.MUTED, false);
+                    addr.setMaxLines(1);
+                    addr.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    texts.addView(addr);
+                }
+                card.addView(texts, new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                TextView arrow = Ui.text(this, "›", 24, Ui.MUTED, true);
+                card.addView(arrow);
+                card.setOnClickListener(v -> {
+                    if (dialogHolder[0] != null) dialogHolder[0].dismiss();
+                    selectPlace(place);
+                });
+                LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                cardLp.bottomMargin = dp(10);
+                list.addView(card, cardLp);
             }
-            new AlertDialog.Builder(this)
-                    .setTitle("🕘 Ostatnie cele podróży")
-                    .setItems(names, (d, which) -> selectPlace(places[which]))
-                    .setNegativeButton("Zamknij", null)
-                    .show();
+            scroll.addView(list);
+            root.addView(scroll, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(380)));
+            AlertDialog dialog = new AlertDialog.Builder(this)
+                    .setView(root).create();
+            dialogHolder[0] = dialog;
+            if (dialog.getWindow() != null) {
+                dialog.getWindow().setBackgroundDrawable(
+                        new android.graphics.drawable.ColorDrawable(
+                                Color.TRANSPARENT));
+            }
+            dialog.show();
+            hideSystemBars();
         } catch (Exception e) {
             toast("Brak ostatnich celów podróży");
         }
