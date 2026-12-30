@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v2.2 - pelny ekran (immersive), waski pionowy panel predkosci/ETA
+
 - v2.1 - sprawdzanie aktualizacji przy kazdym uruchomieniu, automatyczne pobranie i instalator
 
 - v2.0 - przycisk Aktualizuj w menu, sprawdzanie aktualizacji z GitHub co 12 h

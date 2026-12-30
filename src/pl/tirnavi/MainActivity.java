@@ -121,10 +121,30 @@ public class MainActivity extends Activity implements LocationListener {
             showError(t);
             return;
         }
+        hideSystemBars();
         initTts();
         checkForUpdates(false);
         requestPermissionsIfNeeded();
         startLocation();
+    }
+
+    /** Fullscreen: hide status and navigation bars (immersive). */
+    private void hideSystemBars() {
+        try {
+            android.view.WindowInsetsController c =
+                    getWindow().getInsetsController();
+            if (c != null) {
+                c.hide(android.view.WindowInsets.Type.systemBars());
+                c.setSystemBarsBehavior(android.view.WindowInsetsController
+                        .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            }
+        } catch (Throwable ignored) { }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) hideSystemBars();
     }
 
     @Override
@@ -413,16 +433,16 @@ public class MainActivity extends Activity implements LocationListener {
         speedLimitView.setLayoutParams(signLp);
         row.addView(speedLimitView);
 
+        bottom.addView(row);
         LinearLayout summaryCol = new LinearLayout(this);
         summaryCol.setOrientation(LinearLayout.VERTICAL);
-        summaryCol.setPadding(dp(16), 0, 0, 0);
-        etaView = Ui.text(this, "", 30, Color.WHITE, true);
+        summaryCol.setPadding(0, dp(4), 0, 0);
+        etaView = Ui.text(this, "", 24, Color.WHITE, true);
         summaryCol.addView(etaView);
-        summaryView = Ui.text(this, "Wpisz cel podróży i naciśnij Szukaj.", 14, Ui.MUTED, false);
+        summaryView = Ui.text(this, "Wpisz cel i naciśnij Szukaj.", 13, Ui.MUTED, false);
+        summaryView.setMaxLines(3);
         summaryCol.addView(summaryView);
-        row.addView(summaryCol, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        bottom.addView(row);
+        bottom.addView(summaryCol);
 
         LinearLayout pills = new LinearLayout(this);
         pillsRow = pills;
@@ -611,8 +631,13 @@ public class MainActivity extends Activity implements LocationListener {
             topPanel.setPadding(dp(12), dp(landscape ? 24 : 42), dp(12), 0);
         }
         if (bottomPanel != null) {
-            bottomPanel.setPadding(dp(16), dp(landscape ? 4 : 10),
-                    dp(16), dp(landscape ? 8 : 14));
+            bottomPanel.setPadding(dp(12), dp(8), dp(12), dp(10));
+            FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
+                    dp(landscape ? 196 : 210),
+                    FrameLayout.LayoutParams.WRAP_CONTENT,
+                    Gravity.BOTTOM | Gravity.START);
+            lp.setMargins(dp(10), 0, 0, dp(landscape ? 44 : 50));
+            bottomPanel.setLayoutParams(lp);
         }
     }
 
@@ -770,7 +795,7 @@ public class MainActivity extends Activity implements LocationListener {
 
         TextView title = Ui.text(this, "Nawigacja TIR", 22, Color.WHITE, true);
         root.addView(title);
-                                                                                                        TextView subtitle = Ui.text(this, "v2.1 - " + Prefs.profileSummary(this),
+                                                                                                                TextView subtitle = Ui.text(this, "v2.2 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1585,7 +1610,7 @@ public class MainActivity extends Activity implements LocationListener {
         speedLimitView.setText("–");
         routePois.clear();
         updateRouteBar();
-        summaryView.setText("Wpisz cel podróży i naciśnij Szukaj.");
+        summaryView.setText("Wpisz cel i naciśnij Szukaj.");
         if (pageLoaded) webView.evaluateJavascript("clearRoute()", null);
     }
 
