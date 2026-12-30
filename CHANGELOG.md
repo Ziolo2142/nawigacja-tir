@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v3.4 - wlasne pobieranie aktualizacji
+
 - v3.3 - prawdziwy dzwiek silnika, ostatnie cele
 
 - v3.2 - Kuba Truck splash z dzwiekiem V8

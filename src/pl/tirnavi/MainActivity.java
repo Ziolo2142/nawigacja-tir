@@ -753,61 +753,55 @@ public class MainActivity extends Activity implements LocationListener {
     }
 
     private void downloadAndInstallUpdate(String apkUrl, String versionName) {
-        try {
-            android.app.DownloadManager dm = (android.app.DownloadManager)
-                    getSystemService(DOWNLOAD_SERVICE);
-            android.app.DownloadManager.Request req =
-                    new android.app.DownloadManager.Request(
-                            android.net.Uri.parse(apkUrl));
-            req.setTitle("Nawigacja TIR v" + versionName);
-            req.setMimeType("application/vnd.android.package-archive");
-            req.setNotificationVisibility(android.app.DownloadManager.Request
-                    .VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
-            req.setDestinationInExternalPublicDir(
-                    android.os.Environment.DIRECTORY_DOWNLOADS,
-                    "Nawigacja-TIR-v" + versionName + "-" + System.currentTimeMillis() + ".apk");
-            updateDownloadId = dm.enqueue(req);
-            android.content.BroadcastReceiver receiver =
-                    new android.content.BroadcastReceiver() {
-                        @Override public void onReceive(
-                                android.content.Context ctx,
-                                android.content.Intent intent) {
-                            long id = intent.getLongExtra(
-                                    android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1);
-                            if (id != updateDownloadId) return;
-                            try { unregisterReceiver(this); } catch (Exception ignored) {}
-                            android.net.Uri uri = dm.getUriForDownloadedFile(id);
-                            if (uri == null) {
-                                toast("Pobieranie aktualizacji nie powiodło się");
-                                return;
-                            }
-                            if (!getPackageManager().canRequestPackageInstalls()) {
-                                toast("Zezwól na instalowanie aplikacji, "
-                                        + "a potem stuknij pobrany plik");
-                                startActivity(new android.content.Intent(
-                                        android.provider.Settings
-                                                .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                                        android.net.Uri.parse(
-                                                "package:" + getPackageName())));
-                                return;
-                            }
-                            android.content.Intent install =
-                                    new android.content.Intent(
-                                            android.content.Intent.ACTION_VIEW);
-                            install.setDataAndType(uri,
-                                    "application/vnd.android.package-archive");
-                            install.addFlags(android.content.Intent
-                                    .FLAG_GRANT_READ_URI_PERMISSION
-                                    | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
-                            startActivity(install);
-                        }
-                    };
-            registerReceiver(receiver, new android.content.IntentFilter(
-                    android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE),
-                    android.content.Context.RECEIVER_EXPORTED);
-        } catch (Exception e) {
-            toast("Nie udało się pobrać aktualizacji");
-        }
+        toast("Pobieram aktualizację v" + versionName + "...");
+        new Thread(() -> {
+            try {
+                java.io.File out = new java.io.File(getCacheDir(), "update.apk");
+                java.net.HttpURLConnection conn = (java.net.HttpURLConnection)
+                        new java.net.URL(apkUrl).openConnection();
+                conn.setInstanceFollowRedirects(true);
+                conn.setConnectTimeout(15000);
+                conn.setReadTimeout(60000);
+                conn.setRequestProperty("User-Agent", "KubaTruck");
+                int code = conn.getResponseCode();
+                if (code != 200) throw new java.io.IOException("HTTP " + code);
+                try (java.io.InputStream in = conn.getInputStream();
+                     java.io.FileOutputStream fos =
+                             new java.io.FileOutputStream(out)) {
+                    byte[] buf = new byte[16384];
+                    int len;
+                    while ((len = in.read(buf)) > 0) fos.write(buf, 0, len);
+                }
+                if (out.length() < 50000) {
+                    throw new java.io.IOException("plik za mały");
+                }
+                runOnUiThread(() -> {
+                    if (!getPackageManager().canRequestPackageInstalls()) {
+                        toast("Zezwól na instalowanie aplikacji z Nawigacji TIR, "
+                                + "potem stuknij Aktualizuj jeszcze raz");
+                        startActivity(new android.content.Intent(
+                                android.provider.Settings
+                                        .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                android.net.Uri.parse(
+                                        "package:" + getPackageName())));
+                        return;
+                    }
+                    android.net.Uri uri = android.net.Uri.parse(
+                            "content://pl.tirnavi.apkprovider/update.apk");
+                    android.content.Intent install = new android.content.Intent(
+                            android.content.Intent.ACTION_VIEW);
+                    install.setDataAndType(uri,
+                            "application/vnd.android.package-archive");
+                    install.addFlags(android.content.Intent
+                            .FLAG_GRANT_READ_URI_PERMISSION);
+                    install.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    startActivity(install);
+                });
+            } catch (Exception e) {
+                runOnUiThread(() -> toast(
+                        "Pobieranie nie powiodło się: " + e.getMessage()));
+            }
+        }).start();
     }
 
     private void showMainMenu() {
@@ -860,7 +854,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v3.3 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v3.4 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
