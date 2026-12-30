@@ -16,9 +16,14 @@ public class SplashView extends View {
     public float progress = 0f;
     public String status = "Uruchamiam nawigację...";
 
+    private android.graphics.Bitmap photo;
+
     public SplashView(Context context) {
         super(context);
         setBackgroundColor(Color.rgb(8, 13, 26));
+        try (java.io.InputStream in = context.getAssets().open("splash.jpg")) {
+            photo = android.graphics.BitmapFactory.decodeStream(in);
+        } catch (Exception ignored) { }
     }
 
     @Override
@@ -55,15 +60,53 @@ public class SplashView extends View {
                     y + dashH, paint);
         }
 
-        // Trucks: MAN left, DAF center (biggest), Scania right.
-        // They grow slightly and bob, as if driving towards the viewer.
-        float grow = 1f + 0.05f * (float) Math.sin(t * 1.6f);
-        drawTruck(c, w * 0.20f, horizon + h * 0.10f, w * 0.20f * grow,
-                Color.rgb(46, 110, 190), "MAN", t, 0);
-        drawTruck(c, w * 0.80f, horizon + h * 0.10f, w * 0.20f * grow,
-                Color.rgb(200, 60, 60), "SCANIA", t, 2);
-        drawTruck(c, w * 0.50f, horizon + h * 0.16f, w * 0.30f * grow,
-                Color.rgb(20, 160, 140), "DAF", t, 1);
+        if (photo != null) {
+            // Photorealistic trucks with a slow zoom-in (driving closer)
+            float zoom = 1.04f + Math.min(0.10f, t * 0.035f);
+            float scale = Math.max(w / (float) photo.getWidth(),
+                    h / (float) photo.getHeight()) * zoom;
+            float dw = photo.getWidth() * scale;
+            float dh = photo.getHeight() * scale;
+            float dx = (w - dw) / 2f;
+            float dy = (h - dh) / 2f;
+            paint.setShader(null);
+            c.drawBitmap(photo, null,
+                    new RectF(dx, dy, dx + dw, dy + dh), paint);
+            // Flashing headlight glows over the photo
+            float[][] lights = {
+                    {0.216f, 0.666f}, {0.332f, 0.666f},
+                    {0.433f, 0.672f}, {0.564f, 0.672f},
+                    {0.664f, 0.675f}, {0.780f, 0.675f}};
+            for (int i = 0; i < lights.length; i++) {
+                boolean on = ((int) (t * 2.4f) + i / 2) % 2 == (i % 2);
+                if (on) {
+                    float lx = dx + dw * lights[i][0];
+                    float ly = dy + dh * lights[i][1];
+                    paint.setColor(Color.argb(70, 255, 235, 170));
+                    c.drawCircle(lx, ly, h * 0.045f, paint);
+                    paint.setColor(Color.argb(120, 255, 245, 210));
+                    c.drawCircle(lx, ly, h * 0.020f, paint);
+                }
+            }
+            // Darken top and bottom for title and progress bar
+            paint.setShader(new LinearGradient(0, 0, 0, h * 0.34f,
+                    Color.argb(190, 5, 8, 18), Color.TRANSPARENT,
+                    Shader.TileMode.CLAMP));
+            c.drawRect(0, 0, w, h * 0.34f, paint);
+            paint.setShader(new LinearGradient(0, h * 0.78f, 0, h,
+                    Color.TRANSPARENT, Color.argb(215, 5, 8, 18),
+                    Shader.TileMode.CLAMP));
+            c.drawRect(0, h * 0.78f, w, h, paint);
+            paint.setShader(null);
+        } else {
+            float grow = 1f + 0.05f * (float) Math.sin(t * 1.6f);
+            drawTruck(c, w * 0.20f, horizon + h * 0.10f, w * 0.20f * grow,
+                    Color.rgb(46, 110, 190), "MAN", t, 0);
+            drawTruck(c, w * 0.80f, horizon + h * 0.10f, w * 0.20f * grow,
+                    Color.rgb(200, 60, 60), "SCANIA", t, 2);
+            drawTruck(c, w * 0.50f, horizon + h * 0.16f, w * 0.30f * grow,
+                    Color.rgb(20, 160, 140), "DAF", t, 1);
+        }
 
         // Title
         paint.setColor(Color.WHITE);

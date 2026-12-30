@@ -11,6 +11,10 @@ ANDROID_JAR="$SDK/platforms/android-35/android.jar"
 OUT="build"
 mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 
+if [ ! -f assets/splash.jpg ] && [ -f assets/splash.jpg.b64 ]; then
+  base64 -d assets/splash.jpg.b64 > assets/splash.jpg
+fi
+
 # 1. Zasoby
 "$BT/aapt2" compile --dir res -o "$OUT/res.zip"
 "$BT/aapt2" link -o "$OUT/unsigned.apk" -I "$ANDROID_JAR" \
