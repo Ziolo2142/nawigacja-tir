@@ -789,9 +789,28 @@ public class MainActivity extends Activity implements LocationListener {
         root.setPadding(dp(18), dp(14), dp(18), dp(18));
         root.setBackground(Ui.gradient(this, Ui.SURFACE_2, Ui.NAVY, 24));
 
+        LinearLayout headerRow = new LinearLayout(this);
+        headerRow.setOrientation(LinearLayout.HORIZONTAL);
+        headerRow.setGravity(Gravity.CENTER_VERTICAL);
         TextView title = Ui.text(this, "Nawigacja TIR", 22, Color.WHITE, true);
-        root.addView(title);
-                                                                                                                                TextView subtitle = Ui.text(this, "v2.4 - " + Prefs.profileSummary(this),
+        headerRow.addView(title, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        Button powerBtn = new Button(this);
+        powerBtn.setText("⏻");
+        powerBtn.setAllCaps(false);
+        powerBtn.setTextSize(20);
+        powerBtn.setTextColor(Color.WHITE);
+        powerBtn.setBackground(Ui.gradient(this, Ui.TOMTOM_RED, Ui.CORAL, 999));
+        powerBtn.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
+        powerBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
+                .setTitle("Wyłączyć nawigację?")
+                .setMessage("Czy na pewno chcesz wyjść z aplikacji?")
+                .setPositiveButton("Tak", (d, w) -> finishAffinity())
+                .setNegativeButton("Nie", null)
+                .show());
+        headerRow.addView(powerBtn);
+        root.addView(headerRow);
+                                                                                                                                        TextView subtitle = Ui.text(this, "v2.5 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -887,7 +906,17 @@ public class MainActivity extends Activity implements LocationListener {
         if (dialog.getWindow() != null) {
             dialog.getWindow().setBackgroundDrawable(
                     new android.graphics.drawable.ColorDrawable(Color.TRANSPARENT));
+            try {
+                android.view.WindowInsetsController c =
+                        dialog.getWindow().getInsetsController();
+                if (c != null) {
+                    c.hide(android.view.WindowInsets.Type.systemBars());
+                    c.setSystemBarsBehavior(android.view.WindowInsetsController
+                            .BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                }
+            } catch (Throwable ignored) { }
         }
+        hideSystemBars();
         menuDialog = dialog;
     }
 

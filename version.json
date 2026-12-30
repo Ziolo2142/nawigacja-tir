@@ -1,6 +1,6 @@
 {
-  "versionCode": 27,
-  "versionName": "2.4",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.4/Nawigacja-TIR-v2.4.apk",
-  "notes": "Mapa uniesiona wyzej, nieco wyzszy pasek trasy, natezenie ruchu w menu."
+  "versionCode": 28,
+  "versionName": "2.5",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.5/Nawigacja-TIR-v2.5.apk",
+  "notes": "Pasek systemowy ukryty takze w menu, przycisk wylaczania z potwierdzeniem."
 }
