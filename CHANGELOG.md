@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v2.4 - mapa wyzej, wyzszy pasek trasy, ruch w menu
+
 - v2.3 - poprawka petli aktualizacji
 
 - v2.2 - pelny ekran (immersive), waski pionowy panel predkosci/ETA

@@ -500,15 +500,6 @@ public class MainActivity extends Activity implements LocationListener {
         side.addView(roundButton("🧭", v -> setDrivingView(!drivingView, true)));
         side.addView(roundButton("+", v -> zoomMap(1)));
         side.addView(roundButton("−", v -> zoomMap(-1)));
-        side.addView(roundButton("🚦", v -> {
-            trafficFlowOn = !trafficFlowOn;
-            if (pageLoaded) {
-                webView.evaluateJavascript(
-                        "setTrafficFlow(" + trafficFlowOn + ")", null);
-            }
-            toast(trafficFlowOn ? "🚦 Natężenie ruchu włączone"
-                    : "🚦 Natężenie ruchu wyłączone");
-        }));
         side.addView(roundButton("🔀", v -> chooseAnotherRoute()));
         side.addView(roundButton("☰", v -> showMainMenu()));
         FrameLayout.LayoutParams sideLp = new FrameLayout.LayoutParams(
@@ -613,7 +604,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (routeBar != null) {
             routeBar.setLayoutParams(new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
-                    dp(landscape ? 36 : 42), Gravity.BOTTOM));
+                    dp(landscape ? 44 : 48), Gravity.BOTTOM));
         }
         if (speedBox != null) {
             int size = dp(landscape ? 58 : 72);
@@ -636,7 +627,7 @@ public class MainActivity extends Activity implements LocationListener {
                     dp(landscape ? 196 : 210),
                     FrameLayout.LayoutParams.WRAP_CONTENT,
                     Gravity.BOTTOM | Gravity.START);
-            lp.setMargins(dp(10), 0, 0, dp(landscape ? 44 : 50));
+            lp.setMargins(dp(10), 0, 0, dp(landscape ? 52 : 56));
             bottomPanel.setLayoutParams(lp);
         }
     }
@@ -800,7 +791,7 @@ public class MainActivity extends Activity implements LocationListener {
 
         TextView title = Ui.text(this, "Nawigacja TIR", 22, Color.WHITE, true);
         root.addView(title);
-                                                                                                                        TextView subtitle = Ui.text(this, "v2.3 - " + Prefs.profileSummary(this),
+                                                                                                                                TextView subtitle = Ui.text(this, "v2.4 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -838,12 +829,22 @@ public class MainActivity extends Activity implements LocationListener {
                 {"🔀", "Inna trasa"}, {"⛽🅿", "Stacje i parkingi"},
                 {"🚛", "Profil pojazdu"}, {"☰", "Lista manewrów"},
                 {"🧭", drivingView ? "Widok mapy" : "Widok jazdy 3D"},
-                {"⬆️", "Aktualizuj"},
+                {"🚦", trafficFlowOn ? "Ruch: włączony" : "Ruch: wyłączony"},
+                {"⬆️", "Aktualizuj"}, {"🔑", "Klucz TomTom"},
         };
         Runnable[] handlers = {
                 this::chooseAnotherRoute, this::showRoutePois,
                 this::showProfileDialog, this::showManeuvers,
-                () -> setDrivingView(!drivingView, true), () -> checkForUpdates(true),
+                () -> setDrivingView(!drivingView, true), () -> {
+                    trafficFlowOn = !trafficFlowOn;
+                    if (pageLoaded) {
+                        webView.evaluateJavascript(
+                                "setTrafficFlow(" + trafficFlowOn + ")", null);
+                    }
+                    toast(trafficFlowOn ? "🚦 Natężenie ruchu włączone"
+                            : "🚦 Natężenie ruchu wyłączone");
+                },
+                () -> checkForUpdates(true), this::showTomTomDialog,
         };
         for (int row = 0; row < actions.length; row += 2) {
             LinearLayout gridRow = new LinearLayout(this);
