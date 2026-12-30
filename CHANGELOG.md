@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v3.9 - cztery warianty trasy
+
 - v3.8 - CamSam w tle
 
 - v3.7 - pauzy kierowcy w ETA

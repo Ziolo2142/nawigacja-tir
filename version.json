@@ -1,6 +1,6 @@
 {
-  "versionCode": 41,
-  "versionName": "3.8",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.8/Nawigacja-TIR-v3.8.apk",
-  "notes": "Uruchamianie CamSam w tle z menu."
+  "versionCode": 42,
+  "versionName": "3.9",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.9/Nawigacja-TIR-v3.9.apk",
+  "notes": "Do czterech wariantow trasy."
 }

@@ -183,7 +183,7 @@ final class Router {
                 body.put("costing_options", new JSONObject().put("truck", truck));
                 body.put("directions_options", new JSONObject()
                         .put("language", "pl-PL").put("units", "kilometers"));
-                body.put("alternates", 2);
+                body.put("alternates", 3);
 
                 JSONObject resp = new JSONObject(httpPost(VALHALLA, body.toString()));
                 List<Route> routes = new ArrayList<>();
@@ -410,7 +410,7 @@ final class Router {
                         + "?key=%s&travelMode=truck&vehicleCommercial=true"
                         + "&vehicleLength=%f&vehicleWidth=%f&vehicleHeight=%f"
                         + "&vehicleWeight=%d&vehicleAxleWeight=%d&vehicleMaxSpeed=%d"
-                        + "&traffic=true&routeType=fastest&maxAlternatives=2&alternativeType=anyRoute"
+                        + "&traffic=true&routeType=fastest&maxAlternatives=3&alternativeType=anyRoute"
                         + "&instructionsType=text&language=pl-PL"
                         + "&sectionType=traffic&sectionType=speedLimit&computeTravelTimeFor=all",
                 fromLat, fromLon, toLat, toLon, Prefs.tomtomKey(ctx),
