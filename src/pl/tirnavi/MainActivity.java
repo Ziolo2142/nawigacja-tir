@@ -279,16 +279,10 @@ public class MainActivity extends Activity implements LocationListener {
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setPadding(0, dp(8), 0, 0);
 
-        Button profileBtn = chipButton("🚛  Profil");
-        profileBtn.setId(1001);
-        profileBtn.setOnClickListener(v -> showProfileDialog());
-        actions.addView(profileBtn);
+        Button recentBtn = chipButton("🕘  Ostatnie cele");
+        recentBtn.setOnClickListener(v -> showRecentDestinations());
+        actions.addView(recentBtn);
 
-
-
-        followBtn = chipButton("◎  Śledź");
-        followBtn.setOnClickListener(v -> setFollow(!follow));
-        actions.addView(followBtn);
         android.widget.HorizontalScrollView actionsScroll =
                 new android.widget.HorizontalScrollView(this);
         actionsScroll.setHorizontalScrollBarEnabled(false);
@@ -557,8 +551,8 @@ public class MainActivity extends Activity implements LocationListener {
                 "Gotowe. Szerokiej drogi, Kuba!"};
         // Diesel V8 start sound
         try {
-            java.io.File engineFile = new java.io.File(getCacheDir(), "engine.wav");
-            try (java.io.InputStream in = getAssets().open("engine.wav");
+            java.io.File engineFile = new java.io.File(getCacheDir(), "engine.mp3");
+            try (java.io.InputStream in = getAssets().open("engine.mp3");
                  java.io.FileOutputStream out =
                          new java.io.FileOutputStream(engineFile)) {
                 byte[] buf = new byte[8192];
@@ -866,7 +860,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v3.2 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v3.3 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1353,8 +1347,63 @@ public class MainActivity extends Activity implements LocationListener {
         return sb.toString();
     }
 
+
+    /** Last 10 destinations, newest first, no duplicates. */
+    private void saveRecentDestination(Router.Place place) {
+        try {
+            android.content.SharedPreferences prefs =
+                    getSharedPreferences("tirnavi", MODE_PRIVATE);
+            org.json.JSONArray old = new org.json.JSONArray(
+                    prefs.getString("recent_destinations", "[]"));
+            org.json.JSONArray out = new org.json.JSONArray();
+            JSONObject entry = new JSONObject();
+            entry.put("name", place.name);
+            entry.put("lat", place.lat);
+            entry.put("lon", place.lon);
+            out.put(entry);
+            for (int i = 0; i < old.length() && out.length() < 10; i++) {
+                JSONObject o = old.optJSONObject(i);
+                if (o == null) continue;
+                if (Math.abs(o.optDouble("lat") - place.lat) < 0.0005
+                        && Math.abs(o.optDouble("lon") - place.lon) < 0.0005) {
+                    continue;
+                }
+                out.put(o);
+            }
+            prefs.edit().putString("recent_destinations", out.toString()).apply();
+        } catch (Exception ignored) { }
+    }
+
+    private void showRecentDestinations() {
+        try {
+            org.json.JSONArray arr = new org.json.JSONArray(
+                    getSharedPreferences("tirnavi", MODE_PRIVATE)
+                            .getString("recent_destinations", "[]"));
+            if (arr.length() == 0) {
+                toast("Brak ostatnich celów podróży");
+                return;
+            }
+            String[] names = new String[arr.length()];
+            Router.Place[] places = new Router.Place[arr.length()];
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                places[i] = new Router.Place(o.optString("name"),
+                        o.optDouble("lat"), o.optDouble("lon"));
+                names[i] = "🏁 " + shortName(places[i].name);
+            }
+            new AlertDialog.Builder(this)
+                    .setTitle("🕘 Ostatnie cele podróży")
+                    .setItems(names, (d, which) -> selectPlace(places[which]))
+                    .setNegativeButton("Zamknij", null)
+                    .show();
+        } catch (Exception e) {
+            toast("Brak ostatnich celów podróży");
+        }
+    }
+
     private void selectPlace(Router.Place place) {
         destination = place;
+        saveRecentDestination(place);
         handler.removeCallbacks(suggestionTask);
         suggestionsPanel.setVisibility(View.GONE);
         suppressSuggestions = true;
@@ -1770,8 +1819,7 @@ public class MainActivity extends Activity implements LocationListener {
                             (int) parseFloat(maxSpeed, 90f));
                     Button profileBtn = findViewById(1001);
                     if (profileBtn != null) {
-                        profileBtn.setText("🚛  Profil");
-                    }
+                        }
                     updateStatus();
                     toast("Profil zapisany: " + Prefs.profileSummary(this));
                     if (destination != null) calculateRoute();
@@ -2099,7 +2147,7 @@ public class MainActivity extends Activity implements LocationListener {
 
     private void setFollow(boolean value) {
         follow = value;
-        followBtn.setText(value ? "◎  Śledź" : "◎  Wolna");
+        if (followBtn != null) followBtn.setText(value ? "◎  Śledź" : "◎  Wolna");
         if (pageLoaded) {
             webView.evaluateJavascript("setFollow(" + value + ")", null);
             if (value && currentLocation != null) pushPosition(currentLocation);

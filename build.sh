@@ -14,8 +14,8 @@ mkdir -p "$OUT/gen" "$OUT/classes" "$OUT/dex"
 if [ ! -f assets/splash.jpg ] && [ -f assets/splash.jpg.b64 ]; then
   base64 -d assets/splash.jpg.b64 > assets/splash.jpg
 fi
-if [ ! -f assets/engine.wav ] && [ -f assets/engine.wav.b64 ]; then
-  base64 -d assets/engine.wav.b64 > assets/engine.wav
+if [ ! -f assets/engine.mp3 ] && [ -f assets/engine.mp3.b64 ]; then
+  base64 -d assets/engine.mp3.b64 > assets/engine.mp3
 fi
 
 # 1. Zasoby
