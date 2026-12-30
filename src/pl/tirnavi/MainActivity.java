@@ -146,7 +146,7 @@ public class MainActivity extends Activity implements LocationListener {
         hideSystemBars();
         initTts();
         // Notify about a ready update; download only via menu button.
-        handler.postDelayed(() -> checkForUpdates(false), 6500);
+        handler.postDelayed(() -> { if (!isFinishing() && !isDestroyed()) checkForUpdates(false); }, 6500);
         requestPermissionsIfNeeded();
         startLocation();
     }
@@ -186,6 +186,9 @@ public class MainActivity extends Activity implements LocationListener {
 
     @Override
     protected void onDestroy() {
+        handler.removeCallbacksAndMessages(null);
+        trafficHandler.removeCallbacksAndMessages(null);
+        if (webView != null) webView.destroy();
         if (locationManager != null) locationManager.removeUpdates(this);
         if (tts != null) { tts.stop(); tts.shutdown(); }
         super.onDestroy();
@@ -957,7 +960,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.8 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.9 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1830,7 +1833,9 @@ public class MainActivity extends Activity implements LocationListener {
 
     private void confirmPreviewRoute() {
         if (previewRoutes.isEmpty()) return;
-        Router.Route chosen = previewRoutes.get(previewSelected);
+        int idx = Math.max(0, Math.min(previewSelected,
+                previewRoutes.size() - 1));
+        Router.Route chosen = previewRoutes.get(idx);
         previewPanel.setVisibility(View.GONE);
         bottomPanel.setVisibility(View.VISIBLE);
         if (pageLoaded) webView.evaluateJavascript("clearPreview()", null);
@@ -2140,6 +2145,7 @@ public class MainActivity extends Activity implements LocationListener {
         }
         locationManager = (LocationManager) getSystemService(LOCATION_SERVICE);
         if (locationManager == null) return;
+        locationManager.removeUpdates(this);
         try {
             Location last = locationManager.getLastKnownLocation(
                     LocationManager.GPS_PROVIDER);
