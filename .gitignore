@@ -1,0 +1,11 @@
+# Signing key - NEVER commit
+build/debug.keystore
+*.keystore
+# Build outputs
+build/classes/
+build/dex/
+build/res.zip
+build/unsigned.apk
+build/aligned.apk
+*.idsig
+build/

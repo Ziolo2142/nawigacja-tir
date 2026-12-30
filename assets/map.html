@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<style>
+  html,body{height:100%;margin:0;padding:0;background:#080D1A;overflow:hidden}
+  #map{height:100%;margin:0;padding:0;background:#080D1A;
+    transition:transform .8s ease;transform-origin:50% 82%}
+  body.driving3d #map{
+    transform:perspective(950px) rotateX(54deg) scale(2.25);
+  }
+  body.driving3d .leaflet-control-attribution{display:none}
+  .leaflet-container{background:#0B0E14;font-family:system-ui,sans-serif}
+  .leaflet-tile{filter:invert(92%) hue-rotate(185deg) brightness(.92) contrast(.92) saturate(.75)}
+  body.tomtom .leaflet-tile{filter:brightness(1.45) contrast(1.08)}
+  .flow-tiles{filter:saturate(1.7) brightness(1.3) contrast(1.05)!important}
+  .terrain-tiles{filter:invert(88%) brightness(.9) contrast(1.25)!important;
+    mix-blend-mode:screen}
+  .leaflet-control-attribution{background:rgba(11,14,20,.75)!important;color:#9AA3B5!important;font-size:9px}
+  .leaflet-control-attribution a{color:#9AA3B5!important}
+  .leaflet-bar{border:none!important;box-shadow:0 6px 18px rgba(0,0,0,.45)!important}
+  .leaflet-bar a{background:rgba(21,25,35,.94);color:#F2F4F8;border:1px solid #262E42;width:42px;height:42px;line-height:42px;font-size:20px}
+  .leaflet-bar a:first-child{border-radius:14px 14px 0 0}
+  .leaflet-bar a:last-child{border-radius:0 0 14px 14px}
+
+  .pos-wrap{position:relative;width:54px;height:54px;margin:-27px 0 0 -27px}
+  .pos-pulse{position:absolute;inset:4px;border-radius:50%;background:rgba(27,106,201,.25);border:1.5px solid rgba(27,106,201,.65);animation:pulse 1.8s ease-out infinite}
+  @keyframes pulse{0%{transform:scale(.55);opacity:.9}100%{transform:scale(1.15);opacity:0}}
+  .pos-core{position:absolute;left:50%;top:50%;width:38px;height:38px;margin:-19px 0 0 -19px;border-radius:50%;
+    background:linear-gradient(145deg,#1C2230,#10141F);border:2px solid #1B6AC9;box-shadow:0 6px 16px rgba(0,0,0,.55);
+    display:flex;align-items:center;justify-content:center}
+  .truck-arrow{transition:transform .4s linear;display:flex;align-items:center;justify-content:center}
+  .truck-arrow div{width:0;height:0;border-left:8px solid transparent;border-right:8px solid transparent;border-bottom:19px solid #4DA3FF}
+
+  .dest-wrap{width:120px;margin:0;text-align:center;text-align:center;pointer-events:none}
+  .dest-label{display:inline-block;max-width:116px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    background:rgba(21,25,35,.95);color:#F2F4F8;border:1px solid #FF5A5F;border-radius:999px;
+    padding:3px 10px;font-size:11px;font-weight:600;box-shadow:0 6px 16px rgba(0,0,0,.5)}
+  .dest-pin{font-size:34px;line-height:1.05;animation:drop .45s ease-out;filter:drop-shadow(0 4px 6px rgba(0,0,0,.65))}
+  @keyframes drop{0%{transform:translateY(-16px) scale(.7);opacity:0}100%{transform:translateY(0) scale(1);opacity:1}}
+</style>
+</head>
+<body>
+<div id="map"></div>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-rotate@0.2.8/dist/leaflet-rotate-src.js"></script>
+<script>
+var map = L.map('map', {zoomControl:false, attributionControl:true,
+  rotate:true, bearing:0, touchRotate:false, rotateControl:false,
+  zoomSnap:0.25}).setView([52.1, 19.4], 6);
+var tileLayer = null, flowLayer = null, incidentLayer = null;
+var trafficFlowOn = true, tomtomKey = '';
+function refreshTrafficLayers(){
+  if(flowLayer){ map.removeLayer(flowLayer); flowLayer = null; }
+  if(incidentLayer){ map.removeLayer(incidentLayer); incidentLayer = null; }
+  if(!trafficFlowOn || !tomtomKey) return;
+  flowLayer = L.tileLayer(
+    'https://api.tomtom.com/traffic/map/4/tile/flow/relative0/{z}/{x}/{y}.png'
+    + '?key=' + encodeURIComponent(tomtomKey) + '&thickness=12',
+    {maxZoom:19, opacity:0.95, className:'flow-tiles',
+     attribution:'&copy; TomTom Traffic'}).addTo(map);
+  incidentLayer = L.tileLayer(
+    'https://api.tomtom.com/traffic/map/4/tile/incidents/s0/{z}/{x}/{y}.png'
+    + '?key=' + encodeURIComponent(tomtomKey),
+    {maxZoom:19, opacity:0.95, className:'flow-tiles'}).addTo(map);
+}
+function setTrafficFlow(on){
+  trafficFlowOn = on;
+  refreshTrafficLayers();
+}
+setInterval(function(){ if(trafficFlowOn && tomtomKey) refreshTrafficLayers(); },
+  2 * 60 * 1000);
+function setOsmTiles(){
+  tomtomKey = '';
+  refreshTrafficLayers();
+  if(tileLayer) map.removeLayer(tileLayer);
+  document.body.classList.remove('tomtom');
+  tileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+}
+function setTomTomTiles(key){
+  tomtomKey = key;
+  if(tileLayer) map.removeLayer(tileLayer);
+  document.body.classList.add('tomtom');
+  tileLayer = L.tileLayer(
+    'https://api.tomtom.com/maps/orbis/display/raster/tile/{z}/{x}/{y}'
+    + '?apiVersion=2&style=street-dark&tileSize=256&key=' + encodeURIComponent(key), {
+    maxZoom: 19,
+    attribution: '&copy; TomTom'
+  }).addTo(map);
+  refreshTrafficLayers();
+}
+setOsmTiles();
+
+
+var routeLine = null, routeGlow = null, routeCasing = null;
+var previewLines = [];
+var trafficLines = [], trafficMarkers = [];
+var heightMarkers = [], cameraMarkers = [];
+var destMarker = null, posMarker = null;
+var follow = true, hasPos = false;
+var driving = false, lastPos = null, lastBearing = -1;
+var terrainLayer = null, drivingZoom = 17, smoothBearing = -1;
+var trackTimer = null;
+
+function setFollow(v){ follow = v; }
+function setDrivingView(v){
+  driving = v;
+  document.body.classList.toggle('driving3d', v);
+  if(v){
+    follow = true;
+    map.dragging.disable();
+    if(!terrainLayer){
+      terrainLayer = L.tileLayer(
+        'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/'
+        + 'World_Hillshade/MapServer/tile/{z}/{y}/{x}',
+        {maxZoom:16, opacity:0.42, className:'terrain-tiles',
+         attribution:'Esri World Hillshade'});
+    }
+    if(!map.hasLayer(terrainLayer)) terrainLayer.addTo(map);
+    if(trackTimer) clearInterval(trackTimer);
+    trackTimer = setInterval(function(){
+      if(driving && lastPos) applyDrivingView();
+    }, 1000);
+    if(lastPos) applyDrivingView();
+  } else {
+    map.dragging.enable();
+    if(terrainLayer && map.hasLayer(terrainLayer)) map.removeLayer(terrainLayer);
+    if(trackTimer){ clearInterval(trackTimer); trackTimer = null; }
+    if(map.setBearing) map.setBearing(0);
+    setTimeout(function(){ map.invalidateSize(); }, 850);
+  }
+}
+function zoomDriving(delta){
+  drivingZoom = Math.max(14, Math.min(18.5, drivingZoom + delta));
+  if(driving && lastPos) applyDrivingView();
+}
+function applyDrivingView(){
+  if(!lastPos) return;
+  var zoom = drivingZoom;
+  var point = map.project(lastPos, zoom);
+  var center = map.unproject(
+    point.subtract([0, map.getSize().y * 0.16]), zoom);
+  map.setView(center, zoom, {animate:true, duration:0.5});
+  if(map.setBearing && smoothBearing >= 0) map.setBearing(-smoothBearing);
+}
+function setPosition(lat, lon, bearing){
+  var ll = [lat, lon];
+  if(!posMarker){
+    var icon = L.divIcon({className:'', iconSize:[54,54],
+      html:'<div class="pos-wrap"><div class="pos-pulse"></div><div class="pos-core"><div class="truck-arrow" id="tarrow"><div></div></div></div></div>'});
+    posMarker = L.marker(ll, {icon:icon, zIndexOffset:1000, interactive:false}).addTo(map);
+  } else {
+    posMarker.setLatLng(ll);
+  }
+  lastPos = ll;
+  if(bearing >= 0){
+    lastBearing = bearing;
+    if(smoothBearing < 0) smoothBearing = bearing;
+    else {
+      var diff = ((bearing - smoothBearing + 540) % 360) - 180;
+      smoothBearing = (smoothBearing + diff * 0.45 + 360) % 360;
+    }
+  }
+  var el = document.getElementById('tarrow');
+  if(el) el.style.transform = 'rotate(' + (driving ? 0 : Math.max(0, bearing)) + 'deg)';
+  if(driving){
+    follow = true;
+    applyDrivingView();
+  } else if(follow){
+    if(!hasPos){ map.setView(ll, 15); }
+    else { map.panTo(ll, {animate:true, duration:0.6}); }
+  }
+  hasPos = true;
+}
+function setDestinationMarker(lat, lon, label){
+  clearDestinationMarker();
+  var safe = (label || 'Cel podróży').replace(/</g,'&lt;');
+  var icon = L.divIcon({className:'', iconSize:[120,56], iconAnchor:[60,54],
+    html:'<div class="dest-wrap"><span class="dest-label">' + safe + '</span><div class="dest-pin">📍</div></div>'});
+  destMarker = L.marker([lat, lon], {icon:icon, zIndexOffset:900, interactive:false}).addTo(map);
+}
+function clearDestinationMarker(){
+  if(destMarker){ map.removeLayer(destMarker); destMarker=null; }
+}
+function drawRoute(coords){
+  clearRouteLines();
+  routeGlow = L.polyline(coords, {color:'#1B6AC9', weight:15, opacity:.22}).addTo(map);
+  routeCasing = L.polyline(coords, {color:'#0B0E14', weight:10, opacity:.85}).addTo(map);
+  routeLine = L.polyline(coords, {color:'#2E9BFF', weight:6, opacity:.97}).addTo(map);
+  if(coords.length && !hasPos) map.fitBounds(routeLine.getBounds(), {padding:[40,40]});
+}
+function clearRouteLines(){
+  [routeLine, routeCasing, routeGlow].forEach(function(l){ if(l) map.removeLayer(l); });
+  routeLine = routeCasing = routeGlow = null;
+}
+function clearRoute(){ clearRouteLines(); clearDestinationMarker(); clearPreview(); clearTraffic(); }
+var TRAFFIC_COLORS = {1:'#FFD21F', 2:'#FF8A1E', 3:'#FF2E2E', 4:'#7A0C1E'};
+function clearTraffic(){
+  trafficLines.forEach(function(l){ map.removeLayer(l); });
+  trafficMarkers.forEach(function(m){ map.removeLayer(m); });
+  trafficLines = []; trafficMarkers = [];
+}
+function drawTraffic(segments){
+  clearTraffic();
+  segments.forEach(function(seg){
+    var coords = seg.coords, level = seg.level;
+    if(!coords || coords.length < 2) return;
+    if(level === 5){
+      trafficLines.push(L.polyline(coords, {color:'#FFFFFF', weight:11,
+        opacity:.95, dashArray:'14 14'}).addTo(map));
+      trafficLines.push(L.polyline(coords, {color:'#E8112D', weight:11,
+        opacity:.95, dashArray:'14 14', dashOffset:'14'}).addTo(map));
+      var icon = L.divIcon({className:'', iconSize:[40,40], iconAnchor:[20,20],
+        html:'<div style="font-size:32px;line-height:40px;text-align:center;'
+          + 'filter:drop-shadow(0 3px 5px rgba(0,0,0,.7))">⛔</div>'});
+      trafficMarkers.push(L.marker(coords[0], {icon:icon,
+        zIndexOffset:950, interactive:false}).addTo(map));
+    } else {
+      trafficLines.push(L.polyline(coords, {
+        color:TRAFFIC_COLORS[level] || '#FFD21F',
+        weight:7, opacity:.95, lineCap:'round'}).addTo(map));
+    }
+  });
+}
+function clearPreview(){
+  previewLines.forEach(function(l){ map.removeLayer(l); });
+  previewLines = [];
+}
+function drawPreviewRoutes(selected, allCoords){
+  clearPreview(); clearRouteLines();
+  var bounds = null;
+  allCoords.forEach(function(coords, i){
+    var isSel = i === selected;
+    var line = L.polyline(coords, isSel
+      ? {color:'#2E9BFF', weight:8, opacity:.98}
+      : {color:'#8A94A8', weight:6, opacity:.75, dashArray:'2 8'}).addTo(map);
+    previewLines.push(line);
+    bounds = bounds ? bounds.extend(line.getBounds()) : line.getBounds();
+  });
+  var sel = allCoords[selected];
+  if(sel && sel.length && destMarker){
+    destMarker.setLatLng(sel[sel.length - 1]);
+  }
+  if(bounds){
+    var fit = function(){
+      map.invalidateSize();
+      map.fitBounds(bounds, {
+        paddingTopLeft:[24, 70],
+        paddingBottomRight:[86, Math.round(window.innerHeight * 0.42)]
+      });
+    };
+    fit();
+    setTimeout(fit, 900);
+  }
+}
+function fitRoute(){ if(routeLine) map.fitBounds(routeLine.getBounds(), {padding:[40,40]}); }
+
+function drawHeightLimits(list){
+  heightMarkers.forEach(function(m){ map.removeLayer(m); });
+  heightMarkers = [];
+  list.forEach(function(h){
+    var danger = h.level === 2;
+    var icon = L.divIcon({className:'', iconSize:[76,34], iconAnchor:[38,34],
+      html:'<div style="background:' + (danger ? '#C1272D' : '#B7791F')
+        + ';color:#fff;border:2px solid #fff;border-radius:999px;'
+        + 'font:700 13px sans-serif;text-align:center;line-height:30px;'
+        + 'box-shadow:0 4px 10px rgba(0,0,0,.6)">&#9888; ' + h.label + '</div>'});
+    heightMarkers.push(L.marker([h.lat, h.lon], {icon:icon,
+      zIndexOffset:940, interactive:false}).addTo(map));
+  });
+}
+function drawSpeedCameras(list){
+  cameraMarkers.forEach(function(m){ map.removeLayer(m); });
+  cameraMarkers = [];
+  list.forEach(function(c){
+    var label = c.maxspeed ? ' ' + c.maxspeed : '';
+    var icon = L.divIcon({className:'', iconSize:[64,34], iconAnchor:[32,34],
+      html:'<div style="background:#111827;color:#fff;border:2px solid #FFD21F;'
+        + 'border-radius:999px;font:700 13px sans-serif;text-align:center;'
+        + 'line-height:30px;box-shadow:0 4px 10px rgba(0,0,0,.6)">'
+        + '&#128247;' + label + '</div>'});
+    cameraMarkers.push(L.marker([c.lat, c.lon], {icon:icon,
+      zIndexOffset:930, interactive:false}).addTo(map));
+  });
+}
+var moveTimer = null;
+map.on('moveend', function(){
+  if(moveTimer) clearTimeout(moveTimer);
+  moveTimer = setTimeout(function(){
+    var c = map.getCenter();
+    if(window.Android && Android.onMapMoved)
+      Android.onMapMoved(c.lat, c.lng, map.getZoom());
+  }, 900);
+});
+map.on('dragstart', function(){ if(driving) return; follow=false; if(window.Android) Android.onMapDragged(); });
+map.on('contextmenu', function(e){
+  setDestinationMarker(e.latlng.lat, e.latlng.lng, 'Cel podróży');
+  if(window.Android) Android.onMapLongPress(e.latlng.lat, e.latlng.lng);
+});
+</script>
+</body>
+</html>

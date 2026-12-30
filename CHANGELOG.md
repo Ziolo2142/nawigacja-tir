@@ -1,0 +1,24 @@
+# Nawigacja TIR - historia wersji
+
+- v2.0 - przycisk Aktualizuj w menu, sprawdzanie aktualizacji z GitHub co 12 h
+- v1.9 - ostrzeżenia przed fotoradarami na trasie (1 km / 500 m / 250 m)
+
+- v1.8 - statusy TomTom/CamSam tylko w menu
+- v1.7 - wiadukty tylko w pobliżu pozycji, fotoradary OSM na mapie
+- v1.6 - zielone drogi bez opóźnień jak w Google Maps
+- v1.5 - wysokości niskich wiaduktów na mapie
+- v1.4 - natężenie ruchu na całej mapie, zawsze widoczne
+- v1.3 - kolorowe odcinki opóźnień, zamknięcia dróg, propozycja objazdu
+- v1.2 - topografia terenu w 3D, stałe śledzenie kursora
+- v1.1 - poprawka pinezki celu, ostrzeżenia pogodowe
+- v1.0.1 - poprawka startu aplikacji
+- v1.0 - widok 3D zza pleców, pasek trasy na samym dole
+- v0.9 - widok jazdy, nowoczesne menu ze statusami
+- v0.8 - odchudzony dolny panel
+- v0.7 - układ poziomy, podgląd wariantów tras
+- v0.6 - trasy alternatywne
+- v0.5 - wyszukiwanie firm po nazwie
+- v0.4 - interfejs jak TomTom/iGO, pasek trasy ze stacjami i parkingami
+- v0.3 - dostawca map i tras TomTom (klucz użytkownika)
+- v0.2 - cel przez przytrzymanie mapy
+- v0.1 - pierwsza wersja prototypu
