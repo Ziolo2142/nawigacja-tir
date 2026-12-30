@@ -364,9 +364,9 @@ public class MainActivity extends Activity implements LocationListener {
         camSamBanner.setPadding(dp(16), dp(14), dp(16), dp(14));
         camSamBanner.setElevation(dp(8));
         LinearLayout.LayoutParams cLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
-                LinearLayout.LayoutParams.WRAP_CONTENT);
+                dp(330), LinearLayout.LayoutParams.WRAP_CONTENT);
         cLp.topMargin = dp(10);
+        cLp.gravity = Gravity.END;
         camSamBanner.setLayoutParams(cLp);
         camSamBanner.setVisibility(View.GONE);
         camSamBanner.setOnClickListener(v -> camSamBanner.setVisibility(View.GONE));
@@ -883,7 +883,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v3.7 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v3.8 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1965,9 +1965,30 @@ public class MainActivity extends Activity implements LocationListener {
                                 toast("Otwórz: Ustawienia → Powiadomienia → Dostęp do powiadomień");
                             }
                         })
-                .setNeutralButton("Otwórz CamSam", (d, w) -> openCamSam())
+                .setNeutralButton("▶ Uruchom CamSam w tle", (d, w) -> launchCamSamInBackground())
                 .setNegativeButton("Zamknij", null)
                 .show();
+    }
+
+    /** Starts CamSam, then brings the navigation back to the front. */
+    private void launchCamSamInBackground() {
+        String[] packages = {"com.camsam.plus", "com.camsam"};
+        for (String pkg : packages) {
+            Intent launch = getPackageManager().getLaunchIntentForPackage(pkg);
+            if (launch != null) {
+                toast("Uruchamiam CamSam w tle...");
+                startActivity(launch);
+                handler.postDelayed(() -> {
+                    Intent back = new Intent(this, MainActivity.class);
+                    back.addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
+                            | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+                    startActivity(back);
+                    toast("CamSam działa w tle ✅");
+                }, 3500);
+                return;
+            }
+        }
+        toast("Nie znaleziono aplikacji CamSam");
     }
 
     private void openCamSam() {

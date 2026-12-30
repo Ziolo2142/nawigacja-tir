@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v3.8 - CamSam w tle
+
 - v3.7 - pauzy kierowcy w ETA
 
 - v3.6 - nowoczesne ostatnie cele

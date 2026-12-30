@@ -1,6 +1,6 @@
 {
-  "versionCode": 40,
-  "versionName": "3.7",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.7/Nawigacja-TIR-v3.7.apk",
-  "notes": "Pauzy 45 min po 4,5 h jazdy w czasie dojazdu."
+  "versionCode": 41,
+  "versionName": "3.8",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.8/Nawigacja-TIR-v3.8.apk",
+  "notes": "Uruchamianie CamSam w tle z menu."
 }
