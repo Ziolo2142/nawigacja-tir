@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v4.4 - log aktualizacji
+
 - v4.3 - instrukcja widzetu CamSam
 
 - v4.2 - widocznosc CamSam PLUS

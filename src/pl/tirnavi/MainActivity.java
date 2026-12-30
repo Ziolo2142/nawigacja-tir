@@ -805,7 +805,27 @@ public class MainActivity extends Activity implements LocationListener {
         }).start();
     }
 
+    private final StringBuilder updateLog = new StringBuilder();
+
+    private void showUpdateLog(String title) {
+        new AlertDialog.Builder(this)
+                .setTitle(title)
+                .setMessage(updateLog.toString())
+                .setPositiveButton("Udostępnij log", (d, w) -> {
+                    Intent share = new Intent(Intent.ACTION_SEND);
+                    share.setType("text/plain");
+                    share.putExtra(Intent.EXTRA_TEXT,
+                            "Log aktualizacji Kuba Truck:\n" + updateLog);
+                    startActivity(Intent.createChooser(share, "Wyślij log"));
+                })
+                .setNegativeButton("Zamknij", null)
+                .show();
+    }
+
     private void downloadAndInstallUpdate(String apkUrl, String versionName) {
+        updateLog.setLength(0);
+        updateLog.append("Wersja docelowa: ").append(versionName).append("\n");
+        updateLog.append("URL: ").append(apkUrl).append("\n");
         toast("Pobieram aktualizację v" + versionName + "...");
         new Thread(() -> {
             try {
@@ -817,6 +837,7 @@ public class MainActivity extends Activity implements LocationListener {
                 conn.setReadTimeout(60000);
                 conn.setRequestProperty("User-Agent", "KubaTruck");
                 int code = conn.getResponseCode();
+                updateLog.append("HTTP: ").append(code).append("\n");
                 // version.json appears before GitHub finishes building the
                 // APK, so retry a 404 for up to ~90 seconds.
                 for (int attempt = 0; code == 404 && attempt < 9; attempt++) {
@@ -840,6 +861,8 @@ public class MainActivity extends Activity implements LocationListener {
                     int len;
                     while ((len = in.read(buf)) > 0) fos.write(buf, 0, len);
                 }
+                updateLog.append("Pobrano bajtów: ")
+                        .append(out.length()).append("\n");
                 if (out.length() < 50000) {
                     throw new java.io.IOException("plik za mały");
                 }
@@ -863,12 +886,14 @@ public class MainActivity extends Activity implements LocationListener {
                     install.addFlags(android.content.Intent
                             .FLAG_GRANT_READ_URI_PERMISSION);
                     install.addFlags(android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                    updateLog.append("Otwieram instalator\n");
                     startActivity(install);
-                    handler.postDelayed(() -> finishAffinity(), 600);
+                    handler.postDelayed(() -> moveTaskToBack(true), 800);
                 });
             } catch (Exception e) {
-                runOnUiThread(() -> toast(
-                        "Pobieranie nie powiodło się: " + e.getMessage()));
+                updateLog.append("BŁĄD: ").append(e).append("\n");
+                runOnUiThread(() -> showUpdateLog(
+                        "Pobieranie nie powiodło się"));
             }
         }).start();
     }
@@ -923,7 +948,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.3 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.4 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
