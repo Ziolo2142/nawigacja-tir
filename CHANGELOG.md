@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v2.9 - rysowana ikona zasilania
+
 - v2.8 - aktualizacje tylko z menu
 
 - v2.7 - fotorealistyczny ekran startowy

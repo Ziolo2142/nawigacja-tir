@@ -1,6 +1,6 @@
 {
-  "versionCode": 31,
-  "versionName": "2.8",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.8/Nawigacja-TIR-v2.8.apk",
-  "notes": "Aktualizacje tylko przyciskiem w menu, bez sprawdzania przy uruchomieniu."
+  "versionCode": 32,
+  "versionName": "2.9",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.9/Nawigacja-TIR-v2.9.apk",
+  "notes": "Porzadna ikona zasilania w menu."
 }

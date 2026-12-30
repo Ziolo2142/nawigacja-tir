@@ -815,12 +815,32 @@ public class MainActivity extends Activity implements LocationListener {
         TextView title = Ui.text(this, "Nawigacja TIR", 22, Color.WHITE, true);
         headerRow.addView(title, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        Button powerBtn = new Button(this);
-        powerBtn.setText("⏻");
-        powerBtn.setAllCaps(false);
-        powerBtn.setTextSize(20);
-        powerBtn.setTextColor(Color.WHITE);
-        powerBtn.setBackground(Ui.gradient(this, Ui.TOMTOM_RED, Ui.CORAL, 999));
+        View powerBtn = new View(this) {
+            private final android.graphics.Paint pp =
+                    new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
+            @Override protected void onDraw(android.graphics.Canvas c) {
+                super.onDraw(c);
+                float cx = getWidth() / 2f, cy = getHeight() / 2f;
+                float r = Math.min(cx, cy);
+                pp.setStyle(android.graphics.Paint.Style.FILL);
+                pp.setShader(new android.graphics.LinearGradient(0, 0, 0,
+                        getHeight(), Ui.TOMTOM_RED, Ui.CORAL,
+                        android.graphics.Shader.TileMode.CLAMP));
+                c.drawCircle(cx, cy, r, pp);
+                pp.setShader(null);
+                pp.setStyle(android.graphics.Paint.Style.STROKE);
+                pp.setStrokeCap(android.graphics.Paint.Cap.ROUND);
+                pp.setColor(Color.WHITE);
+                pp.setStrokeWidth(r * 0.16f);
+                float arcR = r * 0.52f;
+                // Open circle (gap at the top) - power symbol
+                c.drawArc(new android.graphics.RectF(cx - arcR, cy - arcR + r * 0.10f,
+                        cx + arcR, cy + arcR + r * 0.10f),
+                        -55f, 290f, false, pp);
+                // Vertical line entering the gap
+                c.drawLine(cx, cy - r * 0.62f, cx, cy - r * 0.05f, pp);
+            }
+        };
         powerBtn.setLayoutParams(new LinearLayout.LayoutParams(dp(48), dp(48)));
         powerBtn.setOnClickListener(v -> new AlertDialog.Builder(this)
                 .setTitle("Wyłączyć nawigację?")
@@ -830,7 +850,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                TextView subtitle = Ui.text(this, "v2.8 - " + Prefs.profileSummary(this),
+                                                                                                                                                                        TextView subtitle = Ui.text(this, "v2.9 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
