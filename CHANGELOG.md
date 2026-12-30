@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v5.3 - szary przycisk bez trasy
+
 - v5.2 - ulubione miejsca
 
 - v5.1 - pasek manewrow i odleglosci POI

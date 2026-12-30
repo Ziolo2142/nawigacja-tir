@@ -966,7 +966,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.2 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v5.3 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1040,7 +1040,12 @@ public class MainActivity extends Activity implements LocationListener {
         endBtn.setAllCaps(false);
         endBtn.setTextSize(15);
         endBtn.setTextColor(Color.WHITE);
-        endBtn.setBackground(Ui.gradient(this, Ui.TOMTOM_RED, Ui.CORAL, 18));
+        boolean hasRoute = route != null;
+        endBtn.setEnabled(hasRoute);
+        endBtn.setTextColor(hasRoute ? Color.WHITE : Ui.MUTED);
+        endBtn.setBackground(hasRoute
+                ? Ui.gradient(this, Ui.TOMTOM_RED, Ui.CORAL, 18)
+                : Ui.rounded(this, Color.argb(160, 60, 68, 86), 18));
         LinearLayout.LayoutParams endLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, dp(52));
         endLp.topMargin = dp(14);
