@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v4.1 - powiadomienie o aktualizacji
+
 - v4.0 - ponawianie pobierania aktualizacji
 
 - v3.9 - cztery warianty trasy

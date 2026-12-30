@@ -145,7 +145,8 @@ public class MainActivity extends Activity implements LocationListener {
         }
         hideSystemBars();
         initTts();
-        // Updates only via the menu button (no auto-check on launch).
+        // Notify about a ready update; download only via menu button.
+        handler.postDelayed(() -> checkForUpdates(false), 6500);
         requestPermissionsIfNeeded();
         startLocation();
     }
@@ -759,6 +760,30 @@ public class MainActivity extends Activity implements LocationListener {
                 int remoteCode = info.optInt("versionCode", 0);
                 String remoteName = info.optString("versionName", "");
                 String apkUrl = info.optString("apkUrl", "");
+                int currentCode0 = 0;
+                try {
+                    currentCode0 = (int) getPackageManager()
+                            .getPackageInfo(getPackageName(), 0)
+                            .getLongVersionCode();
+                } catch (Exception ignored) { }
+                if (!force && remoteCode > currentCode0 && !apkUrl.isEmpty()) {
+                    // Notify only when the APK is actually downloadable.
+                    try {
+                        java.net.HttpURLConnection head =
+                                (java.net.HttpURLConnection)
+                                        new java.net.URL(apkUrl).openConnection();
+                        head.setRequestMethod("HEAD");
+                        head.setInstanceFollowRedirects(true);
+                        head.setConnectTimeout(10000);
+                        head.setRequestProperty("User-Agent", "KubaTruck");
+                        if (head.getResponseCode() == 200) {
+                            runOnUiThread(() -> toast("⬆️ Dostępna aktualizacja v"
+                                    + remoteName
+                                    + " — menu ☰ → Aktualizuj"));
+                        }
+                    } catch (Exception ignored) { }
+                    return;
+                }
                 runOnUiThread(() -> {
                     int currentCode = 0;
                     try {
@@ -898,7 +923,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.0 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.1 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
