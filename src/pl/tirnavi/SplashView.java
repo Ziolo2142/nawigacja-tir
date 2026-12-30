@@ -15,6 +15,7 @@ public class SplashView extends View {
     private final long start = System.currentTimeMillis();
     public float progress = 0f;
     public String status = "Uruchamiam nawigację...";
+    public String version = "";
 
     private android.graphics.Bitmap photo;
 
@@ -156,6 +157,9 @@ public class SplashView extends View {
         paint.setColor(Color.rgb(200, 208, 224));
         paint.setTextSize(h * 0.024f);
         c.drawText(status, w / 2f, barY - h * 0.022f, paint);
+        paint.setColor(Color.rgb(130, 140, 160));
+        paint.setTextSize(h * 0.021f);
+        c.drawText(version, w / 2f, barY + barH + h * 0.038f, paint);
 
         postInvalidateDelayed(33);
     }

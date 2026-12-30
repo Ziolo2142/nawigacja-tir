@@ -543,6 +543,11 @@ public class MainActivity extends Activity implements LocationListener {
 
         // Animated splash with loading progress
         SplashView splash = new SplashView(this);
+        splash.setElevation(100f);
+        try {
+            splash.version = "Wersja " + getPackageManager()
+                    .getPackageInfo(getPackageName(), 0).versionName;
+        } catch (Exception ignored) { }
         root.addView(splash, new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.MATCH_PARENT,
                 FrameLayout.LayoutParams.MATCH_PARENT));
@@ -578,6 +583,7 @@ public class MainActivity extends Activity implements LocationListener {
                     .withEndAction(() -> root.removeView(splash)).start();
         }, 950L * steps.length + 500);
         setContentView(root);
+        splash.bringToFront();
         applyResponsiveLayout();
         updateStatus();
     }
@@ -854,7 +860,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v3.4 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v3.5 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 

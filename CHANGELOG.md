@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v3.5 - czysty splash z wersja
+
 - v3.4 - wlasne pobieranie aktualizacji
 
 - v3.3 - prawdziwy dzwiek silnika, ostatnie cele

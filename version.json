@@ -1,6 +1,6 @@
 {
-  "versionCode": 37,
-  "versionName": "3.4",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.4/Nawigacja-TIR-v3.4.apk",
-  "notes": "Nowy mechanizm pobierania aktualizacji."
+  "versionCode": 38,
+  "versionName": "3.5",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v3.5/Nawigacja-TIR-v3.5.apk",
+  "notes": "Czysty ekran powitalny z numerem wersji."
 }
