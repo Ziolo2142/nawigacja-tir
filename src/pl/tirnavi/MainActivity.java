@@ -657,16 +657,11 @@ public class MainActivity extends Activity implements LocationListener {
     private static final String UPDATE_URL =
             "https://raw.githubusercontent.com/Ziolo2142/nawigacja-tir"
                     + "/main/version.json";
-    private static final int APP_VERSION_CODE = 23;
+    private static final int APP_VERSION_CODE = 24;
+    private long updateDownloadId = -1;
 
-    /** Check GitHub for a newer version; auto at most every 12 hours. */
+    /** Check GitHub for a newer version on every launch. */
     private void checkForUpdates(boolean force) {
-        android.content.SharedPreferences prefs =
-                getSharedPreferences("tirnavi", MODE_PRIVATE);
-        long last = prefs.getLong("last_update_check", 0);
-        long now = System.currentTimeMillis();
-        if (!force && now - last < 12L * 60 * 60 * 1000) return;
-        prefs.edit().putLong("last_update_check", now).apply();
         if (force) toast("Sprawdzam aktualizacje...");
         new Thread(() -> {
             try {
@@ -691,23 +686,10 @@ public class MainActivity extends Activity implements LocationListener {
                 int remoteCode = info.optInt("versionCode", 0);
                 String remoteName = info.optString("versionName", "");
                 String apkUrl = info.optString("apkUrl", "");
-                String notes = info.optString("notes", "");
                 runOnUiThread(() -> {
-                    if (remoteCode > APP_VERSION_CODE) {
-                        new AlertDialog.Builder(this)
-                                .setTitle("⬆️ Dostępna aktualizacja v" + remoteName)
-                                .setMessage(notes.isEmpty()
-                                        ? "Nowa wersja Nawigacji TIR jest gotowa."
-                                        : notes)
-                                .setPositiveButton("Pobierz", (d, w) -> {
-                                    if (!apkUrl.isEmpty()) {
-                                        startActivity(new android.content.Intent(
-                                                android.content.Intent.ACTION_VIEW,
-                                                android.net.Uri.parse(apkUrl)));
-                                    }
-                                })
-                                .setNegativeButton("Później", null)
-                                .show();
+                    if (remoteCode > APP_VERSION_CODE && !apkUrl.isEmpty()) {
+                        toast("⬆️ Pobieram aktualizację v" + remoteName + "...");
+                        downloadAndInstallUpdate(apkUrl, remoteName);
                     } else if (force) {
                         toast("Masz najnowszą wersję ✅");
                     }
@@ -717,6 +699,64 @@ public class MainActivity extends Activity implements LocationListener {
                         "Nie udało się sprawdzić aktualizacji"));
             }
         }).start();
+    }
+
+    private void downloadAndInstallUpdate(String apkUrl, String versionName) {
+        try {
+            android.app.DownloadManager dm = (android.app.DownloadManager)
+                    getSystemService(DOWNLOAD_SERVICE);
+            android.app.DownloadManager.Request req =
+                    new android.app.DownloadManager.Request(
+                            android.net.Uri.parse(apkUrl));
+            req.setTitle("Nawigacja TIR v" + versionName);
+            req.setMimeType("application/vnd.android.package-archive");
+            req.setNotificationVisibility(android.app.DownloadManager.Request
+                    .VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            req.setDestinationInExternalPublicDir(
+                    android.os.Environment.DIRECTORY_DOWNLOADS,
+                    "Nawigacja-TIR-v" + versionName + ".apk");
+            updateDownloadId = dm.enqueue(req);
+            android.content.BroadcastReceiver receiver =
+                    new android.content.BroadcastReceiver() {
+                        @Override public void onReceive(
+                                android.content.Context ctx,
+                                android.content.Intent intent) {
+                            long id = intent.getLongExtra(
+                                    android.app.DownloadManager.EXTRA_DOWNLOAD_ID, -1);
+                            if (id != updateDownloadId) return;
+                            try { unregisterReceiver(this); } catch (Exception ignored) {}
+                            android.net.Uri uri = dm.getUriForDownloadedFile(id);
+                            if (uri == null) {
+                                toast("Pobieranie aktualizacji nie powiodło się");
+                                return;
+                            }
+                            if (!getPackageManager().canRequestPackageInstalls()) {
+                                toast("Zezwól na instalowanie aplikacji, "
+                                        + "a potem stuknij pobrany plik");
+                                startActivity(new android.content.Intent(
+                                        android.provider.Settings
+                                                .ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                                        android.net.Uri.parse(
+                                                "package:" + getPackageName())));
+                                return;
+                            }
+                            android.content.Intent install =
+                                    new android.content.Intent(
+                                            android.content.Intent.ACTION_VIEW);
+                            install.setDataAndType(uri,
+                                    "application/vnd.android.package-archive");
+                            install.addFlags(android.content.Intent
+                                    .FLAG_GRANT_READ_URI_PERMISSION
+                                    | android.content.Intent.FLAG_ACTIVITY_NEW_TASK);
+                            startActivity(install);
+                        }
+                    };
+            registerReceiver(receiver, new android.content.IntentFilter(
+                    android.app.DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+                    android.content.Context.RECEIVER_EXPORTED);
+        } catch (Exception e) {
+            toast("Nie udało się pobrać aktualizacji");
+        }
     }
 
     private void showMainMenu() {
@@ -730,7 +770,7 @@ public class MainActivity extends Activity implements LocationListener {
 
         TextView title = Ui.text(this, "Nawigacja TIR", 22, Color.WHITE, true);
         root.addView(title);
-                                                                                                TextView subtitle = Ui.text(this, "v2.0 - " + Prefs.profileSummary(this),
+                                                                                                        TextView subtitle = Ui.text(this, "v2.1 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 

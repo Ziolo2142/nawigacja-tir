@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v2.1 - sprawdzanie aktualizacji przy kazdym uruchomieniu, automatyczne pobranie i instalator
+
 - v2.0 - przycisk Aktualizuj w menu, sprawdzanie aktualizacji z GitHub co 12 h
 - v1.9 - ostrzeżenia przed fotoradarami na trasie (1 km / 500 m / 250 m)
 
