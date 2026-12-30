@@ -330,7 +330,7 @@ public class MainActivity extends Activity implements LocationListener {
         // Maneuver banner (TomTom/iGO style: big arrow tile + distance)
         maneuverCard = new LinearLayout(this);
         maneuverCard.setOrientation(LinearLayout.HORIZONTAL);
-        maneuverCard.setGravity(Gravity.CENTER_VERTICAL);
+        maneuverCard.setGravity(Gravity.CENTER);
         maneuverCard.setBackground(Ui.gradient(this, Ui.NAVY, Ui.SURFACE_2, 24));
         maneuverCard.setPadding(dp(14), dp(14), dp(18), dp(14));
         maneuverCard.setElevation(dp(8));
@@ -351,12 +351,16 @@ public class MainActivity extends Activity implements LocationListener {
 
         LinearLayout maneuverTexts = new LinearLayout(this);
         maneuverTexts.setOrientation(LinearLayout.VERTICAL);
-        maneuverTexts.setPadding(dp(16), 0, 0, 0);
+        maneuverTexts.setGravity(Gravity.CENTER);
+        maneuverTexts.setPadding(dp(16), 0, dp(16), 0);
         maneuverDistView = Ui.text(this, "", 30, Color.WHITE, true);
+        maneuverDistView.setGravity(Gravity.CENTER);
         maneuverTexts.addView(maneuverDistView);
         maneuverView = Ui.text(this, "", 16, Ui.TEXT, true);
+        maneuverView.setGravity(Gravity.CENTER);
         maneuverTexts.addView(maneuverView);
         maneuverNextView = Ui.text(this, "", 13, Ui.MUTED, false);
+        maneuverNextView.setGravity(Gravity.CENTER);
         maneuverTexts.addView(maneuverNextView);
         maneuverCard.addView(maneuverTexts, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -510,7 +514,7 @@ public class MainActivity extends Activity implements LocationListener {
         routeBar.setBackgroundColor(Color.argb(235, 10, 22, 48));
         routeBar.setOnClickListener(v -> showRoutePois());
         FrameLayout.LayoutParams barLp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.MATCH_PARENT, dp(42), Gravity.BOTTOM);
+                FrameLayout.LayoutParams.MATCH_PARENT, dp(56), Gravity.BOTTOM);
         root.addView(routeBar, barLp);
 
         // Side round buttons (iGO style): follow, zoom, menu
@@ -666,7 +670,7 @@ public class MainActivity extends Activity implements LocationListener {
         if (routeBar != null) {
             routeBar.setLayoutParams(new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
-                    dp(landscape ? 44 : 48), Gravity.BOTTOM));
+                    dp(landscape ? 54 : 58), Gravity.BOTTOM));
         }
         if (speedBox != null) {
             int size = dp(landscape ? 58 : 72);
@@ -960,7 +964,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.0 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v5.1 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1301,6 +1305,8 @@ public class MainActivity extends Activity implements LocationListener {
             m.fraction = fraction;
             m.fuel = poi.fuel;
             m.passed = poi.alongMeters < done;
+            m.kmAhead = (int) Math.round(
+                    Math.max(0, poi.alongMeters - done) / 1000.0);
             markers.add(m);
         }
         List<float[]> trafficSegs = new ArrayList<>();

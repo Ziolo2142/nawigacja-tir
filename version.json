@@ -1,6 +1,6 @@
 {
-  "versionCode": 53,
-  "versionName": "5.0",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.0/Nawigacja-TIR-v5.0.apk",
-  "notes": "Drogi z zakazem >3,5t na fioletowo."
+  "versionCode": 54,
+  "versionName": "5.1",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.1/Nawigacja-TIR-v5.1.apk",
+  "notes": "Wysrodkowany pasek manewrow, odleglosci na pasku trasy."
 }

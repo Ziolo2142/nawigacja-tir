@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v5.1 - pasek manewrow i odleglosci POI
+
 - v5.0 - zakazy >3,5t fioletowo
 
 - v4.9 - poprawki stabilnosci

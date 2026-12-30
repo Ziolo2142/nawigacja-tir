@@ -19,6 +19,7 @@ final class RouteBarView extends View {
         float fraction;      // 0..1 along the route
         boolean fuel;        // true = fuel station, false = parking
         boolean passed;
+        int kmAhead = -1;    // distance from current position, km
     }
 
     private final Paint paint = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -53,7 +54,7 @@ final class RouteBarView extends View {
         float w = getWidth();
         float h = getHeight();
         float pad = Ui.dp(getContext(), 14);
-        float y = h / 2f;
+        float y = h * 0.62f;
         float x0 = pad;
         float x1 = w - pad;
 
@@ -128,6 +129,12 @@ final class RouteBarView extends View {
             paint.setTextAlign(Paint.Align.CENTER);
             paint.setTextSize(Ui.dp(getContext(), 11));
             canvas.drawText(m.fuel ? "⛽" : "🅿", x, y + Ui.dp(getContext(), 4), paint);
+            if (!m.passed && m.kmAhead >= 0) {
+                paint.setColor(Color.WHITE);
+                paint.setTextSize(Ui.dp(getContext(), 12));
+                canvas.drawText(String.valueOf(m.kmAhead), x,
+                        y - Ui.dp(getContext(), 16), paint);
+            }
         }
 
         // current position
