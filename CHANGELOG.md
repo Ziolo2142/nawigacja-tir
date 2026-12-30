@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v2.6 - ekran startowy MAN/DAF/SCANIA z paskiem postepu
+
 - v2.5 - pelny ekran w menu, przycisk wylaczania
 
 - v2.4 - mapa wyzej, wyzszy pasek trasy, ruch w menu

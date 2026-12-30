@@ -1,6 +1,6 @@
 {
-  "versionCode": 28,
-  "versionName": "2.5",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.5/Nawigacja-TIR-v2.5.apk",
-  "notes": "Pasek systemowy ukryty takze w menu, przycisk wylaczania z potwierdzeniem."
+  "versionCode": 29,
+  "versionName": "2.6",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.6/Nawigacja-TIR-v2.6.apk",
+  "notes": "Ekran startowy z animacja ciezarowek i paskiem postepu."
 }

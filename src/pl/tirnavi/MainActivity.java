@@ -547,6 +547,26 @@ public class MainActivity extends Activity implements LocationListener {
         previewLp.setMargins(dp(12), 0, dp(12), dp(52));
         root.addView(previewPanel, previewLp);
 
+        // Animated splash with loading progress
+        SplashView splash = new SplashView(this);
+        root.addView(splash, new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT));
+        String[] steps = {"Uruchamiam nawigację...", "Wczytuję mapę...",
+                "Łączę z GPS...", "Sprawdzam ruch na żywo...",
+                "Gotowe. Szerokiej drogi!"};
+        for (int i = 0; i < steps.length; i++) {
+            final int idx = i;
+            handler.postDelayed(() -> {
+                splash.progress = (idx + 1) / (float) steps.length;
+                splash.status = steps[idx];
+                splash.invalidate();
+            }, 350L * i);
+        }
+        handler.postDelayed(() -> {
+            splash.animate().alpha(0f).setDuration(450)
+                    .withEndAction(() -> root.removeView(splash)).start();
+        }, 350L * steps.length + 350);
         setContentView(root);
         applyResponsiveLayout();
         updateStatus();
@@ -810,7 +830,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                        TextView subtitle = Ui.text(this, "v2.5 - " + Prefs.profileSummary(this),
+                                                                                                                                                TextView subtitle = Ui.text(this, "v2.6 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
