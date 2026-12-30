@@ -335,8 +335,9 @@ public class MainActivity extends Activity implements LocationListener {
         maneuverCard.setPadding(dp(14), dp(14), dp(18), dp(14));
         maneuverCard.setElevation(dp(8));
         LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
+        mLp.gravity = Gravity.CENTER_HORIZONTAL;
         mLp.topMargin = dp(4);
         maneuverCard.setLayoutParams(mLp);
         maneuverCard.setVisibility(View.GONE);
@@ -363,7 +364,8 @@ public class MainActivity extends Activity implements LocationListener {
         maneuverNextView.setGravity(Gravity.CENTER);
         maneuverTexts.addView(maneuverNextView);
         maneuverCard.addView(maneuverTexts, new LinearLayout.LayoutParams(
-                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                LinearLayout.LayoutParams.WRAP_CONTENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT));
         top.addView(maneuverCard);
 
         // CamSam alert banner
@@ -964,7 +966,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v5.1 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.2 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -1004,6 +1006,7 @@ public class MainActivity extends Activity implements LocationListener {
                 {"🧭", drivingView ? "Widok mapy" : "Widok jazdy 3D"},
                 {"🚦", trafficFlowOn ? "Ruch: włączony" : "Ruch: wyłączony"},
                 {"⬆️", "Aktualizuj"}, {"🔑", "Klucz TomTom"},
+                {"⭐", "Ulubione miejsca"}, {"🕘", "Ostatnie cele"},
         };
         Runnable[] handlers = {
                 this::chooseAnotherRoute, this::showRoutePois,
@@ -1018,6 +1021,7 @@ public class MainActivity extends Activity implements LocationListener {
                             : "🚦 Natężenie ruchu wyłączone");
                 },
                 () -> checkForUpdates(true), this::showTomTomDialog,
+                this::showFavorites, this::showRecentDestinations,
         };
         for (int row = 0; row < actions.length; row += 2) {
             LinearLayout gridRow = new LinearLayout(this);
@@ -1480,6 +1484,125 @@ public class MainActivity extends Activity implements LocationListener {
         } catch (Exception ignored) { }
     }
 
+
+    private void addFavorite(Router.Place place) {
+        try {
+            android.content.SharedPreferences prefs =
+                    getSharedPreferences("tirnavi", MODE_PRIVATE);
+            org.json.JSONArray arr = new org.json.JSONArray(
+                    prefs.getString("favorites", "[]"));
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                if (Math.abs(o.optDouble("lat") - place.lat) < 0.0005
+                        && Math.abs(o.optDouble("lon") - place.lon) < 0.0005) {
+                    toast("⭐ To miejsce jest już w ulubionych");
+                    return;
+                }
+            }
+            JSONObject o = new JSONObject();
+            o.put("name", place.name);
+            o.put("lat", place.lat);
+            o.put("lon", place.lon);
+            arr.put(o);
+            prefs.edit().putString("favorites", arr.toString()).apply();
+            toast("⭐ Dodano do ulubionych: " + shortName(place.name));
+        } catch (Exception ignored) { }
+    }
+
+    private void showFavorites() {
+        try {
+            android.content.SharedPreferences prefs =
+                    getSharedPreferences("tirnavi", MODE_PRIVATE);
+            org.json.JSONArray arr = new org.json.JSONArray(
+                    prefs.getString("favorites", "[]"));
+            LinearLayout root = new LinearLayout(this);
+            root.setOrientation(LinearLayout.VERTICAL);
+            root.setPadding(dp(18), dp(16), dp(18), dp(14));
+            root.setBackground(Ui.gradient(this, Ui.SURFACE_2, Ui.NAVY, 24));
+            root.addView(Ui.text(this, "⭐  Ulubione miejsca",
+                    20, Color.WHITE, true));
+            TextView sub = Ui.text(this, arr.length() == 0
+                    ? "Brak ulubionych. Dodaj gwiazdką przy ostatnim celu."
+                    : "Stuknij miejsce, aby wyznaczyć trasę. "
+                            + "Przytrzymaj, aby usunąć.",
+                    13, Ui.MUTED, false);
+            LinearLayout.LayoutParams subLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT,
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            subLp.topMargin = dp(4);
+            subLp.bottomMargin = dp(12);
+            root.addView(sub, subLp);
+            android.widget.ScrollView scroll = new android.widget.ScrollView(this);
+            LinearLayout list = new LinearLayout(this);
+            list.setOrientation(LinearLayout.VERTICAL);
+            AlertDialog[] holder = new AlertDialog[1];
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                Router.Place place = new Router.Place(o.optString("name"),
+                        o.optDouble("lat"), o.optDouble("lon"));
+                LinearLayout card = new LinearLayout(this);
+                card.setOrientation(LinearLayout.HORIZONTAL);
+                card.setGravity(Gravity.CENTER_VERTICAL);
+                card.setPadding(dp(14), dp(12), dp(14), dp(12));
+                card.setBackground(Ui.rounded(this,
+                        Color.argb(235, 27, 34, 52), 16));
+                card.addView(Ui.text(this, String.valueOf(i + 1),
+                        18, Ui.AMBER, true));
+                LinearLayout texts = new LinearLayout(this);
+                texts.setOrientation(LinearLayout.VERTICAL);
+                texts.setPadding(dp(12), 0, 0, 0);
+                TextView name = Ui.text(this, shortName(place.name),
+                        16, Color.WHITE, true);
+                name.setMaxLines(1);
+                name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                texts.addView(name);
+                String rest = place.name.contains(",")
+                        ? place.name.substring(place.name.indexOf(',') + 1).trim()
+                        : "";
+                if (!rest.isEmpty()) {
+                    TextView addr = Ui.text(this, rest, 12, Ui.MUTED, false);
+                    addr.setMaxLines(1);
+                    addr.setEllipsize(android.text.TextUtils.TruncateAt.END);
+                    texts.addView(addr);
+                }
+                card.addView(texts, new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                card.addView(Ui.text(this, "›", 24, Ui.MUTED, true));
+                card.setOnClickListener(v -> {
+                    if (holder[0] != null) holder[0].dismiss();
+                    selectPlace(place);
+                });
+                final int index = i;
+                card.setOnLongClickListener(v -> {
+                    try {
+                        org.json.JSONArray cur = new org.json.JSONArray(
+                                prefs.getString("favorites", "[]"));
+                        cur.remove(index);
+                        prefs.edit().putString("favorites",
+                                cur.toString()).apply();
+                        toast("Usunięto z ulubionych");
+                        if (holder[0] != null) holder[0].dismiss();
+                        showFavorites();
+                    } catch (Exception ignored) { }
+                    return true;
+                });
+                LinearLayout.LayoutParams cardLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT,
+                        LinearLayout.LayoutParams.WRAP_CONTENT);
+                cardLp.bottomMargin = dp(10);
+                list.addView(card, cardLp);
+            }
+            scroll.addView(list);
+            root.addView(scroll, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, dp(380)));
+            AlertDialog dialog = new AlertDialog.Builder(this)
+                    .setView(root).create();
+            holder[0] = dialog;
+            dialog.show();
+            hideSystemBars();
+        } catch (Exception ignored) { }
+    }
+
     private void showRecentDestinations() {
         try {
             org.json.JSONArray arr = new org.json.JSONArray(
@@ -1540,6 +1663,10 @@ public class MainActivity extends Activity implements LocationListener {
                 }
                 card.addView(texts, new LinearLayout.LayoutParams(
                         0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                TextView star = Ui.text(this, "⭐", 20, Color.WHITE, false);
+                star.setPadding(dp(8), dp(4), dp(8), dp(4));
+                star.setOnClickListener(v -> addFavorite(place));
+                card.addView(star);
                 TextView arrow = Ui.text(this, "›", 24, Ui.MUTED, true);
                 card.addView(arrow);
                 card.setOnClickListener(v -> {
