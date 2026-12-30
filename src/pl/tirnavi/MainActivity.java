@@ -123,7 +123,7 @@ public class MainActivity extends Activity implements LocationListener {
         }
         hideSystemBars();
         initTts();
-        checkForUpdates(false);
+        // Updates only via the menu button (no auto-check on launch).
         requestPermissionsIfNeeded();
         startLocation();
     }
@@ -830,7 +830,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                        TextView subtitle = Ui.text(this, "v2.7 - " + Prefs.profileSummary(this),
+                                                                                                                                                                TextView subtitle = Ui.text(this, "v2.8 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 

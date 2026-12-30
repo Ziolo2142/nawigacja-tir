@@ -1,6 +1,6 @@
 {
-  "versionCode": 30,
-  "versionName": "2.7",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.7/Nawigacja-TIR-v2.7.apk",
-  "notes": "Fotorealistyczny ekran startowy MAN/DAF/SCANIA."
+  "versionCode": 31,
+  "versionName": "2.8",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v2.8/Nawigacja-TIR-v2.8.apk",
+  "notes": "Aktualizacje tylko przyciskiem w menu, bez sprawdzania przy uruchomieniu."
 }
