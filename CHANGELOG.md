@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v4.7 - REQUEST_INSTALL_PACKAGES
+
 - v4.6 - wylaczanie CamSam z nawigacja
 
 - v4.5 - zakazy PL/DE

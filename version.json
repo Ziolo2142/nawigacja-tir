@@ -1,6 +1,6 @@
 {
-  "versionCode": 49,
-  "versionName": "4.6",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v4.6/Nawigacja-TIR-v4.6.apk",
-  "notes": "Wylaczanie CamSam razem z nawigacja."
+  "versionCode": 50,
+  "versionName": "4.7",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v4.7/Nawigacja-TIR-v4.7.apk",
+  "notes": "Poprawka uprawnienia instalacji aktualizacji."
 }

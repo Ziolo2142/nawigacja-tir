@@ -133,8 +133,8 @@ public class MainActivity extends Activity implements LocationListener {
                     .remove("last_crash").apply();
             handler.postDelayed(() -> new AlertDialog.Builder(this)
                     .setTitle("Poprzednia awaria aplikacji")
-                    .setMessage(lastCrash.length() > 1500
-                            ? lastCrash.substring(0, 1500) : lastCrash)
+                    .setMessage(lastCrash.length() > 700
+                            ? lastCrash.substring(0, 700) + "\n..." : lastCrash)
                     .setPositiveButton("OK", null).show(), 6500);
         }
         try {
@@ -957,7 +957,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v4.6 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v4.7 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
