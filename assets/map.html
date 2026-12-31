@@ -105,15 +105,36 @@ var destMarker = null, posMarker = null;
 var follow = true, hasPos = false;
 var driving = false, lastPos = null, lastBearing = -1;
 var terrainLayer = null, drivingZoom = 16.2, smoothBearing = -1;
-var trackTimer = null;
+var trackTimer = null, manualBearing = null, camFollow = true;
 
-function setFollow(v){ follow = v; }
+function setFollow(v){
+  follow = v;
+  if(v){ camFollow = true; manualBearing = null;
+    if(driving && lastPos) applyDrivingView(); }
+}
+// In 3D, dragging sideways rotates the camera around the cursor;
+// the follow button brings it back behind the vehicle.
+document.addEventListener('touchstart', function(e){
+  window._tx = e.touches[0].clientX;
+}, {passive:true});
+document.addEventListener('touchmove', function(e){
+  if(!driving || window._tx === undefined) return;
+  var dx = e.touches[0].clientX - window._tx;
+  if(Math.abs(dx) > 4){
+    camFollow = false;
+    var base = manualBearing !== null ? manualBearing
+      : (smoothBearing >= 0 ? smoothBearing : 0);
+    manualBearing = (base + dx * 0.25 + 360) % 360;
+    window._tx = e.touches[0].clientX;
+    if(lastPos) applyDrivingView();
+  }
+}, {passive:true});
 function setDrivingView(v){
   driving = v;
   document.body.classList.toggle('driving3d', v);
   if(v){
     follow = true;
-    map.dragging.disable();
+    map.dragging.enable(); camFollow = true; manualBearing = null;
     if(!terrainLayer){
       terrainLayer = L.tileLayer(
         'https://server.arcgisonline.com/ArcGIS/rest/services/Elevation/'
@@ -146,11 +167,13 @@ function applyDrivingView(){
   // Camera looks ahead of the vehicle: centre shifted along the heading,
   // so the cursor sits low-centre and the road ahead fills the screen.
   var ahead = map.getSize().y * 0.30;
-  var rad = (smoothBearing >= 0 ? smoothBearing : 0) * Math.PI / 180;
+  var viewBearing = manualBearing !== null ? manualBearing
+    : (smoothBearing >= 0 ? smoothBearing : 0);
+  var rad = viewBearing * Math.PI / 180;
   var center = map.unproject(point.add(
     [Math.sin(rad) * ahead, -Math.cos(rad) * ahead]), zoom);
   map.setView(center, zoom, {animate:true, duration:0.5});
-  if(map.setBearing && smoothBearing >= 0) map.setBearing(-smoothBearing);
+  if(map.setBearing) map.setBearing(-viewBearing);
 }
 var animFrom = null, animTo = null, animStart = 0;
 function animatePos(){
@@ -160,7 +183,7 @@ function animatePos(){
             animFrom[1] + (animTo[1] - animFrom[1]) * k];
   if(posMarker) posMarker.setLatLng(ll);
   lastPos = ll;
-  if(driving) applyDrivingView();
+  if(driving && camFollow) applyDrivingView();
   if(k < 1) requestAnimationFrame(animatePos);
 }
 function setPosition(lat, lon, bearing){
