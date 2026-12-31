@@ -1,6 +1,6 @@
 {
-  "versionCode": 58,
-  "versionName": "5.5",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.5/Nawigacja-TIR-v5.5.apk",
-  "notes": "Poprawka polozenia kursora na mapie."
+  "versionCode": 59,
+  "versionName": "5.6",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.6/Nawigacja-TIR-v5.6.apk",
+  "notes": "Kamera widoku jazdy patrzy przed pojazd."
 }

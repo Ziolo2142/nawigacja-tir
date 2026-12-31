@@ -104,7 +104,7 @@ var heightMarkers = [], cameraMarkers = [];
 var destMarker = null, posMarker = null;
 var follow = true, hasPos = false;
 var driving = false, lastPos = null, lastBearing = -1;
-var terrainLayer = null, drivingZoom = 17, smoothBearing = -1;
+var terrainLayer = null, drivingZoom = 16.2, smoothBearing = -1;
 var trackTimer = null;
 
 function setFollow(v){ follow = v; }
@@ -143,8 +143,12 @@ function applyDrivingView(){
   if(!lastPos) return;
   var zoom = drivingZoom;
   var point = map.project(lastPos, zoom);
-  var center = map.unproject(
-    point.subtract([0, map.getSize().y * 0.16]), zoom);
+  // Camera looks ahead of the vehicle: centre shifted along the heading,
+  // so the cursor sits low-centre and the road ahead fills the screen.
+  var ahead = map.getSize().y * 0.30;
+  var rad = (smoothBearing >= 0 ? smoothBearing : 0) * Math.PI / 180;
+  var center = map.unproject(point.add(
+    [Math.sin(rad) * ahead, -Math.cos(rad) * ahead]), zoom);
   map.setView(center, zoom, {animate:true, duration:0.5});
   if(map.setBearing && smoothBearing >= 0) map.setBearing(-smoothBearing);
 }

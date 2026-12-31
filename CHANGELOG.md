@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v5.6 - kamera przed pojazdem
+
 - v5.5 - poprawka kursora
 
 - v5.4 - kursor na drodze, plynny ruch
