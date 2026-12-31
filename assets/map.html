@@ -207,7 +207,11 @@ function setPosition(lat, lon, bearing){
     }
   }
   var el = document.getElementById('tarrow');
-  if(el) el.style.transform = 'rotate(' + (driving ? 0 : Math.max(0, bearing)) + 'deg)';
+  if(el) var viewB = manualBearing !== null ? manualBearing
+      : (smoothBearing >= 0 ? smoothBearing : 0);
+    el.style.transform = 'rotate('
+      + (driving ? (Math.max(0, bearing) - viewB) : Math.max(0, bearing))
+      + 'deg)';
   if(driving){
     follow = true;
     applyDrivingView();

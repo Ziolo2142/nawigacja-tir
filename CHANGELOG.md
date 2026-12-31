@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v5.8 - strzalka kierunku jazdy
+
 - v5.7 - kamera 3D wokol kursora
 
 - v5.6 - kamera przed pojazdem

@@ -1,6 +1,6 @@
 {
-  "versionCode": 60,
-  "versionName": "5.7",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.7/Nawigacja-TIR-v5.7.apk",
-  "notes": "Kamera 3D obracana wokol kursora, przycisk sledzenia wraca za pojazd."
+  "versionCode": 61,
+  "versionName": "5.8",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.8/Nawigacja-TIR-v5.8.apk",
+  "notes": "Strzalka kursora zawsze pokazuje kierunek jazdy."
 }
