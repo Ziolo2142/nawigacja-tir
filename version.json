@@ -1,6 +1,6 @@
 {
-  "versionCode": 56,
-  "versionName": "5.3",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.3/Nawigacja-TIR-v5.3.apk",
-  "notes": "Ulubione miejsca, szary przycisk zakonczenia trasy bez trasy."
+  "versionCode": 57,
+  "versionName": "5.4",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.4/Nawigacja-TIR-v5.4.apk",
+  "notes": "Kursor na drodze, plynny ruch, spokojniejsze przeliczanie."
 }

@@ -148,16 +148,29 @@ function applyDrivingView(){
   map.setView(center, zoom, {animate:true, duration:0.5});
   if(map.setBearing && smoothBearing >= 0) map.setBearing(-smoothBearing);
 }
+var animFrom = null, animTo = null, animStart = 0;
+function animatePos(){
+  if(!animFrom || !animTo) return;
+  var k = Math.min(1, (Date.now() - animStart) / 900);
+  var ll = [animFrom[0] + (animTo[0] - animFrom[0]) * k,
+            animFrom[1] + (animTo[1] - animFrom[1]) * k];
+  if(posMarker) posMarker.setLatLng(ll);
+  lastPos = ll;
+  if(driving) applyDrivingView();
+  if(k < 1) requestAnimationFrame(animatePos);
+}
 function setPosition(lat, lon, bearing){
   var ll = [lat, lon];
+  if(posMarker && lastPos){
+    animFrom = lastPos.slice(); animTo = ll; animStart = Date.now();
+    requestAnimationFrame(animatePos);
+  }
   if(!posMarker){
     var icon = L.divIcon({className:'', iconSize:[54,54],
       html:'<div class="pos-wrap"><div class="pos-pulse"></div><div class="pos-core"><div class="truck-arrow" id="tarrow"><div></div></div></div></div>'});
     posMarker = L.marker(ll, {icon:icon, zIndexOffset:1000, interactive:false}).addTo(map);
-  } else {
-    posMarker.setLatLng(ll);
   }
-  lastPos = ll;
+  if(!animTo) lastPos = ll;
   if(bearing >= 0){
     lastBearing = bearing;
     if(smoothBearing < 0) smoothBearing = bearing;

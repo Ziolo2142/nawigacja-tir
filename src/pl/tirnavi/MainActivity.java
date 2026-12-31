@@ -966,7 +966,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                                                        TextView subtitle = Ui.text(this, "v5.3 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.4 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -2294,16 +2294,25 @@ public class MainActivity extends Activity implements LocationListener {
             }
             if (last != null) onLocationChanged(last);
             locationManager.requestLocationUpdates(
-                    LocationManager.GPS_PROVIDER, 1000, 5, this);
+                    LocationManager.GPS_PROVIDER, 500, 0, this);
             locationManager.requestLocationUpdates(
-                    LocationManager.NETWORK_PROVIDER, 3000, 10, this);
+                    LocationManager.NETWORK_PROVIDER, 5000, 20, this);
         } catch (SecurityException | IllegalArgumentException ignored) {}
     }
 
     private long lastNearbyFetchAt = 0;
+    private long offRouteSince = 0;
+
+    private long lastGpsAt = 0;
 
     @Override
     public void onLocationChanged(Location location) {
+        boolean isGps = LocationManager.GPS_PROVIDER
+                .equals(location.getProvider());
+        if (isGps) lastGpsAt = System.currentTimeMillis();
+        else if (System.currentTimeMillis() - lastGpsAt < 10000) return;
+        if (location.hasAccuracy() && location.getAccuracy() > 60
+                && currentLocation != null) return;
         currentLocation = location;
         pushPosition(location);
         long nowMs = System.currentTimeMillis();
@@ -2341,11 +2350,19 @@ public class MainActivity extends Activity implements LocationListener {
         nearestIndex = best;
         checkCameraWarnings();
 
-        // Off route -> recalculate (at most every 30 s)
+        // Off route -> recalculate only on sustained deviation, so a
+        // shortcut or parallel road does not flip the route back and forth.
         long now = System.currentTimeMillis();
-        if (bestDist > 200 && destination != null && now - lastRecalcAt > 30000) {
+        if (bestDist > 150) {
+            if (offRouteSince == 0) offRouteSince = now;
+        } else {
+            offRouteSince = 0;
+        }
+        if (offRouteSince > 0 && now - offRouteSince > 8000
+                && destination != null && now - lastRecalcAt > 60000) {
             lastRecalcAt = now;
-            speak("Zjechałeś z trasy. Przeliczam.");
+            offRouteSince = 0;
+            speak("Przeliczam trasę.");
             calculateRoute(2);
             return;
         }
@@ -2465,9 +2482,42 @@ public class MainActivity extends Activity implements LocationListener {
     private void pushPosition(Location location) {
         if (!pageLoaded) return;
         float bearing = location.hasBearing() ? location.getBearing() : -1;
+        double lat = location.getLatitude();
+        double lon = location.getLongitude();
+        // Snap the cursor onto the route line when close to it, so GPS
+        // noise does not put the truck beside the road.
+        if (route != null && route.shape.size() > 1) {
+            int from = Math.max(0, nearestIndex - 20);
+            int to = Math.min(route.shape.size() - 2, nearestIndex + 400);
+            double bestDist = Double.MAX_VALUE;
+            double bestLat = lat, bestLon = lon;
+            for (int i = from; i <= to; i++) {
+                double[] a = route.shape.get(i);
+                double[] b = route.shape.get(i + 1);
+                double[] proj = projectOnSegment(lat, lon, a, b);
+                double d = distanceMeters(lat, lon, proj[0], proj[1]);
+                if (d < bestDist) {
+                    bestDist = d; bestLat = proj[0]; bestLon = proj[1];
+                }
+            }
+            if (bestDist < 60) { lat = bestLat; lon = bestLon; }
+        }
         webView.evaluateJavascript(String.format(Locale.US,
-                "setPosition(%f,%f,%f)",
-                location.getLatitude(), location.getLongitude(), bearing), null);
+                "setPosition(%f,%f,%f)", lat, lon, bearing), null);
+    }
+
+    private double[] projectOnSegment(double lat, double lon,
+                                      double[] a, double[] b) {
+        double kx = Math.cos(Math.toRadians(lat));
+        double ax = a[1] * kx, ay = a[0];
+        double bx = b[1] * kx, by = b[0];
+        double px = lon * kx, py = lat;
+        double dx = bx - ax, dy = by - ay;
+        double len2 = dx * dx + dy * dy;
+        double t = len2 == 0 ? 0
+                : Math.max(0, Math.min(1,
+                        ((px - ax) * dx + (py - ay) * dy) / len2));
+        return new double[]{ay + t * dy, (ax + t * dx) / kx};
     }
 
     private void drawRouteOnMap() {

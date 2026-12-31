@@ -1,5 +1,7 @@
 # Nawigacja TIR - historia wersji
 
+- v5.4 - kursor na drodze, plynny ruch
+
 - v5.3 - szary przycisk bez trasy
 
 - v5.2 - ulubione miejsca
