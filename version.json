@@ -1,6 +1,6 @@
 {
-  "versionCode": 57,
-  "versionName": "5.4",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.4/Nawigacja-TIR-v5.4.apk",
-  "notes": "Kursor na drodze, plynny ruch, spokojniejsze przeliczanie."
+  "versionCode": 58,
+  "versionName": "5.5",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.5/Nawigacja-TIR-v5.5.apk",
+  "notes": "Poprawka polozenia kursora na mapie."
 }
