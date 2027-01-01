@@ -1,6 +1,6 @@
 {
-  "versionCode": 61,
-  "versionName": "5.8",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.8/Nawigacja-TIR-v5.8.apk",
-  "notes": "Strzalka kursora zawsze pokazuje kierunek jazdy."
+  "versionCode": 62,
+  "versionName": "5.9",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.9/Nawigacja-TIR-v5.9.apk",
+  "notes": "Nowy uklad jazdy jak u kolegi: manewr w lewym gornym rogu, pasek ETA na cala szerokosc, przycisk ZAKONCZ. Poprawiony kalendarz zakazow PL/DE."
 }

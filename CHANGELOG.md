@@ -1,5 +1,6 @@
 # Nawigacja TIR - historia wersji
 
+- v5.9 - uklad jazdy: manewr lewy gorny rog, pasek ETA na cala szerokosc, ZAKONCZ; poprawka kalendarza zakazow PL/DE (bez 6.01, wigilie swiat PL, zakazy wakacyjne PL)
 - v5.8 - strzalka kierunku jazdy
 
 - v5.7 - kamera 3D wokol kursora

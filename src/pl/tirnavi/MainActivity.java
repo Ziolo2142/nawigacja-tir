@@ -330,14 +330,14 @@ public class MainActivity extends Activity implements LocationListener {
         // Maneuver banner (TomTom/iGO style: big arrow tile + distance)
         maneuverCard = new LinearLayout(this);
         maneuverCard.setOrientation(LinearLayout.HORIZONTAL);
-        maneuverCard.setGravity(Gravity.CENTER);
+        maneuverCard.setGravity(Gravity.CENTER_VERTICAL);
         maneuverCard.setBackground(Ui.gradient(this, Ui.NAVY, Ui.SURFACE_2, 24));
-        maneuverCard.setPadding(dp(14), dp(14), dp(18), dp(14));
+        maneuverCard.setPadding(dp(10), dp(10), dp(16), dp(10));
         maneuverCard.setElevation(dp(8));
         LinearLayout.LayoutParams mLp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT);
-        mLp.gravity = Gravity.CENTER_HORIZONTAL;
+        mLp.gravity = Gravity.START;
         mLp.topMargin = dp(4);
         maneuverCard.setLayoutParams(mLp);
         maneuverCard.setVisibility(View.GONE);
@@ -345,23 +345,23 @@ public class MainActivity extends Activity implements LocationListener {
 
         maneuverArrowView = Ui.text(this, "⬆", 36, Color.WHITE, true);
         maneuverArrowView.setGravity(Gravity.CENTER);
-        maneuverArrowView.setBackground(Ui.gradient(this, Ui.ACCENT,
-                Color.rgb(13, 71, 161), 18));
+        maneuverArrowView.setBackground(Ui.gradient(this, Color.rgb(0, 176, 80),
+                Color.rgb(0, 128, 64), 18));
         maneuverArrowView.setLayoutParams(new LinearLayout.LayoutParams(dp(72), dp(72)));
         maneuverCard.addView(maneuverArrowView);
 
         LinearLayout maneuverTexts = new LinearLayout(this);
         maneuverTexts.setOrientation(LinearLayout.VERTICAL);
-        maneuverTexts.setGravity(Gravity.CENTER);
+        maneuverTexts.setGravity(Gravity.START);
         maneuverTexts.setPadding(dp(16), 0, dp(16), 0);
         maneuverDistView = Ui.text(this, "", 30, Color.WHITE, true);
-        maneuverDistView.setGravity(Gravity.CENTER);
+        maneuverDistView.setGravity(Gravity.START);
         maneuverTexts.addView(maneuverDistView);
         maneuverView = Ui.text(this, "", 16, Ui.TEXT, true);
-        maneuverView.setGravity(Gravity.CENTER);
+        maneuverView.setGravity(Gravity.START);
         maneuverTexts.addView(maneuverView);
         maneuverNextView = Ui.text(this, "", 13, Ui.MUTED, false);
-        maneuverNextView.setGravity(Gravity.CENTER);
+        maneuverNextView.setGravity(Gravity.START);
         maneuverTexts.addView(maneuverNextView);
         maneuverCard.addView(maneuverTexts, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
@@ -459,16 +459,21 @@ public class MainActivity extends Activity implements LocationListener {
         speedLimitView.setLayoutParams(signLp);
         row.addView(speedLimitView);
 
-        bottom.addView(row);
         LinearLayout summaryCol = new LinearLayout(this);
         summaryCol.setOrientation(LinearLayout.VERTICAL);
-        summaryCol.setPadding(0, dp(4), 0, 0);
+        summaryCol.setPadding(dp(16), 0, dp(8), 0);
         etaView = Ui.text(this, "", 24, Color.WHITE, true);
         summaryCol.addView(etaView);
         summaryView = Ui.text(this, "Wpisz cel i naciśnij Szukaj.", 13, Ui.MUTED, false);
         summaryView.setMaxLines(3);
         summaryCol.addView(summaryView);
-        bottom.addView(summaryCol);
+        row.addView(summaryCol, new LinearLayout.LayoutParams(
+                0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        Button endRouteBtn = smallButton("ZAKOŃCZ", false);
+        endRouteBtn.setTextColor(Ui.TOMTOM_RED);
+        endRouteBtn.setOnClickListener(v -> endRoute());
+        row.addView(endRouteBtn);
+        bottom.addView(row);
 
         LinearLayout pills = new LinearLayout(this);
         pillsRow = pills;
@@ -692,10 +697,10 @@ public class MainActivity extends Activity implements LocationListener {
         if (bottomPanel != null) {
             bottomPanel.setPadding(dp(12), dp(8), dp(12), dp(10));
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                    dp(landscape ? 196 : 210),
+                    FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT,
-                    Gravity.BOTTOM | Gravity.START);
-            lp.setMargins(dp(10), 0, 0, dp(landscape ? 52 : 56));
+                    Gravity.BOTTOM);
+            lp.setMargins(dp(10), 0, dp(10), dp(landscape ? 56 : 60));
             bottomPanel.setLayoutParams(lp);
         }
     }
@@ -966,7 +971,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.8 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.9 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -3109,6 +3114,23 @@ public class MainActivity extends Activity implements LocationListener {
             boolean plBan = isHolidayPL(month, dom);
             if (deBan) appendBan(sb, cal, "DE", 0, 22, now, arrival);
             if (plBan) appendBan(sb, cal, "PL", 8, 22, now, arrival);
+            // PL: eve of a holiday 18:00-22:00 (not New Year's Eve)
+            java.util.Calendar tomorrow = (java.util.Calendar) cal.clone();
+            tomorrow.add(java.util.Calendar.DAY_OF_YEAR, 1);
+            if (isHolidayPL(tomorrow.get(java.util.Calendar.MONTH) + 1,
+                    tomorrow.get(java.util.Calendar.DAY_OF_MONTH))
+                    && !(month == 12 && dom == 31)) {
+                appendBan(sb, cal, "PL", 18, 22, now, arrival);
+            }
+            // PL summer bans: Fri 18-22, Sat 8-14, Sun 8-22
+            if (isPlSummerBanSeason(cal)) {
+                if (dow == java.util.Calendar.FRIDAY)
+                    appendBan(sb, cal, "PL", 18, 22, now, arrival);
+                else if (dow == java.util.Calendar.SATURDAY)
+                    appendBan(sb, cal, "PL", 8, 14, now, arrival);
+                else if (dow == java.util.Calendar.SUNDAY)
+                    appendBan(sb, cal, "PL", 8, 22, now, arrival);
+            }
         }
         return sb.toString();
     }
@@ -3135,15 +3157,25 @@ public class MainActivity extends Activity implements LocationListener {
         }
     }
 
+    private boolean isPlSummerBanSeason(java.util.Calendar cal) {
+        int month = cal.get(java.util.Calendar.MONTH) + 1;
+        int dom = cal.get(java.util.Calendar.DAY_OF_MONTH);
+        // last Friday of June through last Sunday of August
+        if (month == 7) return true;
+        if (month == 6) return dom >= 24;
+        if (month == 8) return dom <= 31;
+        return false;
+    }
+
     private boolean isHolidayDE(int month, int day) {
-        return (month == 1 && (day == 1 || day == 6))
+        return (month == 1 && day == 1)
                 || (month == 5 && day == 1)
                 || (month == 10 && day == 3)
                 || (month == 12 && (day == 25 || day == 26));
     }
 
     private boolean isHolidayPL(int month, int day) {
-        return (month == 1 && (day == 1 || day == 6))
+        return (month == 1 && day == 1)
                 || (month == 5 && (day == 1 || day == 3))
                 || (month == 8 && day == 15)
                 || (month == 11 && (day == 1 || day == 11))
