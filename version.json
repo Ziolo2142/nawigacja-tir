@@ -1,6 +1,6 @@
 {
-  "versionCode": 62,
-  "versionName": "5.9",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.9/Nawigacja-TIR-v5.9.apk",
-  "notes": "Nowy uklad jazdy jak u kolegi: manewr w lewym gornym rogu, pasek ETA na cala szerokosc, przycisk ZAKONCZ. Poprawiony kalendarz zakazow PL/DE."
+  "versionCode": 63,
+  "versionName": "5.10",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.10/Nawigacja-TIR-v5.10.apk",
+  "notes": "Uklad jazdy jak u kolegi + ekran startowy dopasowany do wyswietlacza (pion S22 Ultra i tablet). Poprawiony kalendarz zakazow PL/DE."
 }

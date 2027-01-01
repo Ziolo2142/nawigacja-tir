@@ -1,5 +1,6 @@
 # Nawigacja TIR - historia wersji
 
+- v5.10 - ekran startowy dopasowany do rozmiaru wyswietlacza (pion: cale zdjecie bez przycinania ciezzarowek)
 - v5.9 - uklad jazdy: manewr lewy gorny rog, pasek ETA na cala szerokosc, ZAKONCZ; poprawka kalendarza zakazow PL/DE (bez 6.01, wigilie swiat PL, zakazy wakacyjne PL)
 - v5.8 - strzalka kierunku jazdy
 

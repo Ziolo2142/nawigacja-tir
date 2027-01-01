@@ -971,7 +971,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.9 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.10 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 

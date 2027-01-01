@@ -64,13 +64,32 @@ public class SplashView extends View {
         if (photo != null) {
             // Photorealistic trucks with a slow zoom-in (driving closer)
             float zoom = 1.04f + Math.min(0.10f, t * 0.035f);
-            float scale = Math.max(w / (float) photo.getWidth(),
-                    h / (float) photo.getHeight()) * zoom;
-            float dw = photo.getWidth() * scale;
-            float dh = photo.getHeight() * scale;
-            float dx = (w - dw) / 2f;
-            float dy = (h - dh) / 2f;
+            boolean portrait = h > w;
+            float dw, dh, dx, dy;
             paint.setShader(null);
+            if (portrait) {
+                // Tall phone (e.g. S22 Ultra): blurred dark fill behind,
+                // whole photo fitted to width so no truck is cropped.
+                float bgScale = Math.max(w / (float) photo.getWidth(),
+                        h / (float) photo.getHeight());
+                float bw = photo.getWidth() * bgScale;
+                float bh = photo.getHeight() * bgScale;
+                paint.setAlpha(70);
+                c.drawBitmap(photo, null, new RectF((w - bw) / 2f,
+                        (h - bh) / 2f, (w + bw) / 2f, (h + bh) / 2f), paint);
+                paint.setAlpha(255);
+                dw = w * zoom;
+                dh = dw * photo.getHeight() / (float) photo.getWidth();
+                dx = (w - dw) / 2f;
+                dy = h * 0.30f;
+            } else {
+                float scale = Math.max(w / (float) photo.getWidth(),
+                        h / (float) photo.getHeight()) * zoom;
+                dw = photo.getWidth() * scale;
+                dh = photo.getHeight() * scale;
+                dx = (w - dw) / 2f;
+                dy = (h - dh) / 2f;
+            }
             c.drawBitmap(photo, null,
                     new RectF(dx, dy, dx + dw, dy + dh), paint);
             // Headlights: dipped beams always on; high beams flash
@@ -134,10 +153,10 @@ public class SplashView extends View {
         paint.setColor(Color.WHITE);
         paint.setTextAlign(Paint.Align.CENTER);
         paint.setFakeBoldText(true);
-        paint.setTextSize(h * 0.055f);
+        paint.setTextSize(Math.min(w, h) * 0.085f);
         c.drawText("Kuba Truck", w / 2f, h * 0.16f, paint);
         paint.setFakeBoldText(false);
-        paint.setTextSize(h * 0.026f);
+        paint.setTextSize(Math.min(w, h) * 0.034f);
         paint.setColor(Color.rgb(154, 163, 181));
         c.drawText("Nawigacja TIR • trasy dla zestawów 16,5 m • ruch na żywo",
                 w / 2f, h * 0.16f + h * 0.045f, paint);
