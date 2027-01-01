@@ -1,6 +1,6 @@
 {
-  "versionCode": 63,
-  "versionName": "5.10",
-  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.10/Nawigacja-TIR-v5.10.apk",
-  "notes": "Uklad jazdy jak u kolegi + ekran startowy dopasowany do wyswietlacza (pion S22 Ultra i tablet). Poprawiony kalendarz zakazow PL/DE."
+  "versionCode": 64,
+  "versionName": "5.11",
+  "apkUrl": "https://github.com/Ziolo2142/nawigacja-tir/releases/download/v5.11/Nawigacja-TIR-v5.11.apk",
+  "notes": "Kompaktowy dolny pasek - wiecej mapy, mniejsze przyciski boczne."
 }

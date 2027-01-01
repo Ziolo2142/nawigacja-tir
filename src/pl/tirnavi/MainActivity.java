@@ -465,7 +465,8 @@ public class MainActivity extends Activity implements LocationListener {
         etaView = Ui.text(this, "", 24, Color.WHITE, true);
         summaryCol.addView(etaView);
         summaryView = Ui.text(this, "Wpisz cel i naciśnij Szukaj.", 13, Ui.MUTED, false);
-        summaryView.setMaxLines(3);
+        summaryView.setMaxLines(2);
+        summaryView.setEllipsize(android.text.TextUtils.TruncateAt.END);
         summaryCol.addView(summaryView);
         row.addView(summaryCol, new LinearLayout.LayoutParams(
                 0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
@@ -536,8 +537,9 @@ public class MainActivity extends Activity implements LocationListener {
         FrameLayout.LayoutParams sideLp = new FrameLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT,
                 LinearLayout.LayoutParams.WRAP_CONTENT,
-                Gravity.END | Gravity.CENTER_VERTICAL);
+                Gravity.END | Gravity.TOP);
         sideLp.rightMargin = dp(12);
+        sideLp.topMargin = dp(70);
         root.addView(side, sideLp);
 
         // Route preview panel: variant cards over the map + "Jedź"
@@ -680,11 +682,13 @@ public class MainActivity extends Activity implements LocationListener {
                     dp(landscape ? 54 : 58), Gravity.BOTTOM));
         }
         if (speedBox != null) {
-            int size = dp(landscape ? 58 : 72);
+            int size = dp(landscape ? 50 : 72);
             speedBox.setLayoutParams(new LinearLayout.LayoutParams(size, size));
         }
-        if (speedView != null) speedView.setTextSize(landscape ? 22 : 28);
-        if (etaView != null) etaView.setTextSize(landscape ? 21 : 26);
+        if (speedView != null) speedView.setTextSize(landscape ? 20 : 28);
+        if (speedLimitView != null) { int ls = dp(landscape ? 46 : 58); LinearLayout.LayoutParams llp = new LinearLayout.LayoutParams(ls, ls); llp.leftMargin = dp(10); speedLimitView.setLayoutParams(llp); speedLimitView.setTextSize(landscape ? 18 : 22); }
+        if (summaryView != null) summaryView.setTextSize(landscape ? 12 : 13);
+        if (etaView != null) etaView.setTextSize(landscape ? 20 : 26);
         if (maneuverArrowView != null) {
             int size = dp(landscape ? 52 : 72);
             maneuverArrowView.setLayoutParams(new LinearLayout.LayoutParams(size, size));
@@ -695,7 +699,7 @@ public class MainActivity extends Activity implements LocationListener {
             topPanel.setPadding(dp(12), dp(landscape ? 24 : 42), dp(12), 0);
         }
         if (bottomPanel != null) {
-            bottomPanel.setPadding(dp(12), dp(8), dp(12), dp(10));
+            bottomPanel.setPadding(dp(12), dp(6), dp(12), dp(6));
             FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
                     FrameLayout.LayoutParams.MATCH_PARENT,
                     FrameLayout.LayoutParams.WRAP_CONTENT,
@@ -709,12 +713,12 @@ public class MainActivity extends Activity implements LocationListener {
         Button b = new Button(this);
         b.setText(label);
         b.setAllCaps(false);
-        b.setTextSize(20);
+        b.setTextSize(17);
         b.setTextColor(Color.WHITE);
         b.setBackground(Ui.gradient(this, Ui.SURFACE_2, Ui.NAVY, 999));
         b.setElevation(dp(6));
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(54), dp(54));
-        lp.topMargin = dp(10);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(dp(46), dp(46));
+        lp.topMargin = dp(6);
         b.setLayoutParams(lp);
         b.setOnClickListener(listener);
         return b;
@@ -971,7 +975,7 @@ public class MainActivity extends Activity implements LocationListener {
                 .show());
         headerRow.addView(powerBtn);
         root.addView(headerRow);
-                                                                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.10 - " + Prefs.profileSummary(this),
+                                                                                                                                                                                                                                                                                                                                                                                                                TextView subtitle = Ui.text(this, "v5.11 - " + Prefs.profileSummary(this),
                 13, Ui.MUTED, false);
         root.addView(subtitle);
 
@@ -2446,15 +2450,15 @@ public class MainActivity extends Activity implements LocationListener {
         etaView.setText(eta);
         updateRouteBar();
         updateSpeedLimitSign();
+        String notes = ((route.trafficDelaySec >= 120
+                        ? "🚦 +" + Math.round(route.trafficDelaySec / 60) + " min" : "")
+                + breakNote(remainingSec) + banNote(remainingSec)
+                + (route.hasToll ? "\n💶 Odcinki płatne" : ""))
+                .replace("\n", "  •  ").trim();
         summaryView.setText("🏁 " + formatDistance(remainingM)
                 + "  •  " + formatDuration(remainingSec)
-                + (route.trafficDelaySec >= 120
-                        ? "\n🚦 Opóźnienie w ruchu: +"
-                                + Math.round(route.trafficDelaySec / 60) + " min" : "")
-                + breakNote(remainingSec)
-                + banNote(remainingSec)
-                + (route.hasToll ? "\n💶 Trasa zawiera odcinki płatne" : "")
-                + (destination != null ? "\n" + shortName(destination.name) : ""));
+                + (destination != null ? "  •  " + shortName(destination.name) : "")
+                + (notes.isEmpty() ? "" : "\n" + notes));
     }
 
     private void updateSpeedLimitSign() {
